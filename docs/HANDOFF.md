@@ -1,4 +1,4 @@
-# CELLS - Handoff status (last updated 28 November 2026)
+# CELLS - Handoff status (last updated 29 November 2026)
 
 For anyone (or any Claude session, on any account) continuing this work. Read this first. The Roadmap, Product Concept and Design System Guide are the source of truth for product rules. A copy of this note also lives in the Claude Project "Cells" as `claude/CELLS - Handoff Status (28 Nov 2026).md`.
 
@@ -21,6 +21,16 @@ For anyone (or any Claude session, on any account) continuing this work. Read th
 
 ## Current state of work (28 Nov 2026)
 
+### Branch `perf/backend-etag-dashboard` (pushed, NOT merged; built on `feature/notification-icon`) - performance Phase 1
+Part of the performance plan the owner approved on 29 Nov 2026: Phase 1 (backend) first, then Phase 2 (frontend cache with offline reading). Not compiled or built by Claude.
+- **Conditional GET.** `security/HttpCacheFilter` (a `ShallowEtagHeaderFilter`) puts an ETag on every successful GET under `/api/v1` except `/api/v1/auth/*`, with `Cache-Control: private, no-cache` and `Vary: Authorization`. An unchanged answer returns an empty 304; browsers and the Android WebView revalidate by themselves, so no frontend change is needed. The controller still runs (the database is still read): it saves payload and parsing, not queries. Spring Security's default `no-store` header is switched off in `SecurityConfig` because it stops ETags from being created; the filter sets `no-store` for every non-GET and every auth path instead. **If any response header or CORS behaviour looks odd after deploy, check this filter first.**
+- **Leader dashboard in one call.** `GET /api/v1/leader/dashboard` (`LeaderDashboardController` / `LeaderDashboardService` / `LeaderDashboardResponse`) returns up to 20 active rooms, each with `room` and today's `board` (null if that room failed), plus `hasMore`. It calls the existing `LeaderParticipationService.board` for each room, so the eligibility rules stay in one place; it removes the 21 HTTP round trips, not the per-room queries. `LeaderDashboardView.vue` uses it and falls back to the old calls if the endpoint returns 404 (website published before the backend). Remove that fallback later.
+- `GET /bible/books` sends `Cache-Control: private, max-age=86400`. Open reports per room are capped at 100. `server.compression.enabled=true`.
+- Reviewed and unchanged: the pastor/admin statistics already batch by id lists (no N+1), and every list that can grow (rooms, members, devotions, history, admin lists) is already paginated. Remaining unpaged endpoints are bounded (room roster, a day's answers, a member's rooms).
+- Postman folder "Performance (conditional GET and dashboard)" with cURLs. Deploy: backend (Render) before the frontend (Netlify).
+- **Next (Phase 2, not started):** frontend cache with stale-while-revalidate and offline reading for leader and member screens. Rules the owner set: cache room list, room names, roster, devotion history and past passages, Bible books, level/XP summary. Never cache answer text, tokens or credentials. Cache is cleared on logout and keyed by user id. Admin data stays in memory only (not written to the device). Whose-turn screens keep short polling and are never served from the persistent cache alone.
+
+### Branch `feature/notification-icon` (pushed, NOT merged; built on `feature/leader-dashboard-status`)
 ### Merged into `main` on 27 Nov 2026 (PRs #41 to #44)
 All of the stacked branches below are merged. PR #44 contained the whole stack, so none of them needs a separate merge, and the branches can be deleted. None of this was compiled or built by Claude: check the Render build log and the next Netlify build, and fix any small errors on a new branch.
 
@@ -78,6 +88,13 @@ Backend only, no frontend change and no new endpoint, so no Postman request. Whe
 
 ## Google Play status
 - Done: privacy policy and delete-account pages, Data safety and store listing drafts (`docs/play-store.md`), graphics and 8 screenshots (delivered as a zip), tester invitation message.
+- Launcher icon and splash exist (`frontend/assets`). Notification icon added on `feature/notification-icon`. Still to do: signed `.aab` (`docs/android-app.md`); create test accounts for Google's App access; start the closed test (12 testers opted in for 14 days; personal account created after 13 Nov 2023); then apply for production.
+- 28-29 Nov 2026: the owner paid the $25 and is waiting for the Play Console account to be verified; test accounts (leader and member in "CELLS Review Church - Review Room") are created. Plan: upload the current build to a closed test as soon as the account is approved (starts the 14-day clock), ship the performance work later as `versionCode` 2. The owner is upgrading Netlify to Personal for one month to publish the frontend (`CELLS_PROXY_SIGN_SECRET` confirmed with Runtime scope). Email stays off during the test (invitation links are copied by hand; Render free blocks SMTP ports, so real mail needs Render Starter or an HTTP mail API).
+- Before submitting: `APP_RATE_LIMIT_DEBUG` must be off on Render.
+
+## Open items
+0. Performance work: merge `perf/backend-etag-dashboard` after `feature/notification-icon`, check Render, then Phase 2.
+1. Publish the frontend on Netlify (owner, manual, in bulk). Afterwards make `acceptRules` required on the server. Merge and deploy `feature/notification-icon` (it includes `feature/leader-dashboard-status`, `feature/level-badges-header`, `feature/answer-reactions` and `feature/answer-highlights`) before or together with that publish.
 - Launcher icon and splash exist (`frontend/assets`). Notification icon merged in PR #44. Still to do: signed `.aab` (`docs/android-app.md`); create test accounts for Google's App access; start the closed test (12 testers opted in for 14 days; personal account created after 13 Nov 2023); then apply for production.
 - Before submitting: `APP_RATE_LIMIT_DEBUG` must be off on Render.
 

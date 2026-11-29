@@ -7,6 +7,7 @@ import com.cells.backend.participation.DevotionSubmissionRepository;
 import com.cells.backend.room.RoomMemberRepository;
 import com.cells.backend.room.RoomRepository;
 import com.cells.backend.room.RoomStatus;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,9 @@ import java.util.List;
  */
 @Service
 public class ReportService {
+
+    /** A room never needs more open reports than this on one screen; older ones stay until handled. */
+    private static final int MAX_OPEN_REPORTS = 100;
 
     private final ReportRepository reportRepository;
     private final DevotionSubmissionRepository submissionRepository;
@@ -62,7 +66,7 @@ public class ReportService {
     @Transactional(readOnly = true)
     public List<ReportResponse> openReports(Long leaderId, Long roomId) {
         requireOwnRoom(leaderId, roomId);
-        return reportRepository.findOpenForRoom(roomId);
+        return reportRepository.findOpenForRoom(roomId, PageRequest.of(0, MAX_OPEN_REPORTS));
     }
 
     /** "Keep the answer". Closing a report that is already closed is harmless. */

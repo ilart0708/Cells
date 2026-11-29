@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { getLeaderBoard } from '../api/leaderParticipation'
+import { ApiError } from '../api/http'
+import { getLeaderBoard, getLeaderDashboard } from '../api/leaderParticipation'
 import { listRooms } from '../api/rooms'
 import { btnOutline, btnPrimary } from '../components/buttonClasses'
 import PageState from '../components/PageState.vue'
@@ -20,17 +21,30 @@ const state = ref('loading') // loading | ready | error
 const cards = ref([]) // [{ room, board | null }]: board is null when that room could not be checked
 let latestRequest = 0
 
+// One request for everything. If the backend is older and does not have the endpoint yet (404), fall back to the
+// room list plus one board per room, which is what this screen did before.
+async function loadCards() {
+  try {
+    const dashboard = await getLeaderDashboard()
+    return dashboard.rooms
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 404) throw error
+    const page = await listRooms({ status: 'ACTIVE', page: 0, size: MAX_ROOMS })
+    const boards = await Promise.allSettled(page.content.map((room) => getLeaderBoard(room.id)))
+    return page.content.map((room, i) => ({
+      room,
+      board: boards[i].status === 'fulfilled' ? boards[i].value : null,
+    }))
+  }
+}
+
 async function load({ quiet = false } = {}) {
   const id = ++latestRequest
   if (!quiet || cards.value.length === 0) state.value = 'loading'
   try {
-    const page = await listRooms({ status: 'ACTIVE', page: 0, size: MAX_ROOMS })
-    const boards = await Promise.allSettled(page.content.map((room) => getLeaderBoard(room.id)))
+    const next = await loadCards()
     if (id !== latestRequest) return // a newer request replaced this one
-    cards.value = page.content.map((room, i) => ({
-      room,
-      board: boards[i].status === 'fulfilled' ? boards[i].value : null,
-    }))
+    cards.value = next
     state.value = 'ready'
   } catch {
     if (id !== latestRequest) return

@@ -16,3 +16,6 @@ export const removeExemption = (roomId, memberId) =>
 // { devotion, submissions }: every answer to one devotion, oldest first
 export const getDevotionAnswers = (roomId, devotionId) =>
   request(`/leader/rooms/${roomId}/devotions/${devotionId}/submissions`)
+
+// { rooms: [{ room, board | null }], hasMore }: every active room (up to 20) with today's board, in one call
+export const getLeaderDashboard = () => request('/leader/dashboard')
