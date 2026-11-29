@@ -81,6 +81,7 @@ Phase 9 (daily cycle and notifications), Capacitor app, Firebase push, hardening
 ## Google Play status
 - Done: privacy policy and delete-account pages, Data safety and store listing drafts (`docs/play-store.md`), graphics and 8 screenshots (delivered as a zip), tester invitation message.
 - Launcher icon and splash exist (`frontend/assets`). Notification icon added on `feature/notification-icon`. Still to do: signed `.aab` (`docs/android-app.md`); create test accounts for Google's App access; start the closed test (12 testers opted in for 14 days; personal account created after 13 Nov 2023); then apply for production.
+- 28-29 Nov 2026: the owner paid the $25 and is waiting for the Play Console account to be verified; test accounts (leader and member in "CELLS Review Church - Review Room") are created. Plan: upload the current build to a closed test as soon as the account is approved (starts the 14-day clock), ship the performance work later as `versionCode` 2. The owner is upgrading Netlify to Personal for one month to publish the frontend (`CELLS_PROXY_SIGN_SECRET` confirmed with Runtime scope). Email stays off during the test (invitation links are copied by hand; Render free blocks SMTP ports, so real mail needs Render Starter or an HTTP mail API).
 - Before submitting: `APP_RATE_LIMIT_DEBUG` must be off on Render.
 
 ## Open items
