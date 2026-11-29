@@ -4,6 +4,7 @@ import * as authApi from '../api/auth'
 import * as invitationsApi from '../api/invitations'
 import { isNative } from '../platform'
 import { secureGet, secureRemove, secureSet } from '../services/secureStore'
+import { clearAllCachedData, purgeOtherUsers } from '../services/dataCache'
 import { disablePush, enablePush } from '../services/push'
 
 const REFRESH_KEY = 'cells_refresh_token'
@@ -23,6 +24,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function applySession(data) {
     accessToken.value = data.accessToken
     user.value = data.user
+    purgeOtherUsers(data.user.id) // a shared phone never shows the previous person's saved screens
     if (isNative) {
       // Refresh tokens rotate: the new one must be saved before the next refresh can happen.
       if (data.refreshToken) {
@@ -69,6 +71,7 @@ export const useAuthStore = defineStore('auth', () => {
         })
         .catch(async (error) => {
           clearSession()
+          if (error?.status === 401) clearAllCachedData() // the session is dead: leave nothing saved on the device
           // Only a real rejection (401) means the saved token is dead. A dropped connection must not log the
           // person out of the app for good.
           if (isNative && error?.status === 401) {
@@ -91,6 +94,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout() {
+    clearAllCachedData()
     if (isNative) {
       // While the access token still works: stop this phone receiving this account's notifications.
       pushStarted = false
@@ -105,6 +109,7 @@ export const useAuthStore = defineStore('auth', () => {
       nativeRefreshToken = null
       await secureRemove(REFRESH_KEY)
     }
+    clearAllCachedData() // again: a request that was still in flight could have saved something
     clearSession()
   }
 
