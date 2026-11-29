@@ -1,3 +1,6 @@
 spring:
   application:
     name: backend
+server:
+  compression:
+    enabled: true # JSON shrinks a lot on slow mobile connections; the ETag is computed before compression

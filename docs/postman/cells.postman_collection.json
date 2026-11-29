@@ -1449,6 +1449,110 @@
           }
         }
       ]
+    },
+    {
+      "name": "Performance (conditional GET and dashboard)",
+      "item": [
+        {
+          "name": "Leader dashboard (all active rooms, one call)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leader/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leader",
+                "dashboard"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Log in as a LEADER. Today's devotion and every member's status for each active room (up to 20), in one request. Replaces one call to the room list plus one board call per room. board is null for a room that could not be checked; hasMore is true when the leader has more than 20 active rooms.\n\ncURL:\n\n```\ncurl -i -X GET \"{{baseUrl}}/leader/dashboard\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\"\n```"
+          }
+        },
+        {
+          "name": "Conditional GET (ETag, expect 304)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leader/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leader",
+                "rooms"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Any GET under /api/v1 except /auth now returns an ETag and Cache-Control: private, no-cache. Run it once and copy the ETag header value from the response, then send it back in If-None-Match: an unchanged answer returns 304 with no body. Browsers and the app do this automatically.\n\ncURL:\n\n```\ncurl -i -X GET \"{{baseUrl}}/leader/rooms\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\"\n\n# second call, paste the ETag from the first response:\ncurl -i -X GET \"{{baseUrl}}/leader/rooms\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\" \\\n  -H 'If-None-Match: \"PASTE_ETAG_HERE\"'\n```"
+          }
+        },
+        {
+          "name": "Bible books (cached for a day)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bible/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                "books"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Log in as a LEADER. Fixed list; the response carries Cache-Control: private, max-age=86400 so the client does not ask again for a day.\n\ncURL:\n\n```\ncurl -i -X GET \"{{baseUrl}}/bible/books\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\"\n```"
+          }
+        }
+      ]
     }
   ]
 }

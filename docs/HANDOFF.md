@@ -1,4 +1,4 @@
-# CELLS - Handoff status (last updated 26 November 2026, evening)
+# CELLS - Handoff status (last updated 29 November 2026)
 
 For anyone (or any Claude session, on any account) continuing this work. Read this first. The Roadmap, Product Concept and Design System Guide are the source of truth for product rules. A copy of this note also lives in the Claude Project "Cells" as `claude/CELLS - Handoff Status (26 Nov 2026).md`.
 
@@ -20,6 +20,15 @@ For anyone (or any Claude session, on any account) continuing this work. Read th
 - Screenshots for Play are done; the owner does not want them retaken.
 
 ## Current state of work (26 Nov 2026)
+
+### Branch `perf/backend-etag-dashboard` (pushed, NOT merged; built on `feature/notification-icon`) - performance Phase 1
+Part of the performance plan the owner approved on 29 Nov 2026: Phase 1 (backend) first, then Phase 2 (frontend cache with offline reading). Not compiled or built by Claude.
+- **Conditional GET.** `security/HttpCacheFilter` (a `ShallowEtagHeaderFilter`) puts an ETag on every successful GET under `/api/v1` except `/api/v1/auth/*`, with `Cache-Control: private, no-cache` and `Vary: Authorization`. An unchanged answer returns an empty 304; browsers and the Android WebView revalidate by themselves, so no frontend change is needed. The controller still runs (the database is still read): it saves payload and parsing, not queries. Spring Security's default `no-store` header is switched off in `SecurityConfig` because it stops ETags from being created; the filter sets `no-store` for every non-GET and every auth path instead. **If any response header or CORS behaviour looks odd after deploy, check this filter first.**
+- **Leader dashboard in one call.** `GET /api/v1/leader/dashboard` (`LeaderDashboardController` / `LeaderDashboardService` / `LeaderDashboardResponse`) returns up to 20 active rooms, each with `room` and today's `board` (null if that room failed), plus `hasMore`. It calls the existing `LeaderParticipationService.board` for each room, so the eligibility rules stay in one place; it removes the 21 HTTP round trips, not the per-room queries. `LeaderDashboardView.vue` uses it and falls back to the old calls if the endpoint returns 404 (website published before the backend). Remove that fallback later.
+- `GET /bible/books` sends `Cache-Control: private, max-age=86400`. Open reports per room are capped at 100. `server.compression.enabled=true`.
+- Reviewed and unchanged: the pastor/admin statistics already batch by id lists (no N+1), and every list that can grow (rooms, members, devotions, history, admin lists) is already paginated. Remaining unpaged endpoints are bounded (room roster, a day's answers, a member's rooms).
+- Postman folder "Performance (conditional GET and dashboard)" with cURLs. Deploy: backend (Render) before the frontend (Netlify).
+- **Next (Phase 2, not started):** frontend cache with stale-while-revalidate and offline reading for leader and member screens. Rules the owner set: cache room list, room names, roster, devotion history and past passages, Bible books, level/XP summary. Never cache answer text, tokens or credentials. Cache is cleared on logout and keyed by user id. Admin data stays in memory only (not written to the device). Whose-turn screens keep short polling and are never served from the persistent cache alone.
 
 ### Branch `feature/notification-icon` (pushed, NOT merged; built on `feature/leader-dashboard-status`)
 Android only: `res/drawable/ic_stat_cells.xml` (white CELLS mark on transparent), `res/values/colors.xml` (navy accent) and two Firebase `default_notification_*` meta-data entries in `AndroidManifest.xml`, so push notifications no longer show the launcher icon as a white square. Needs `npm run cap:sync` and a rebuild; check on a real phone by sending a test push (see `docs/android-app.md`).
@@ -75,6 +84,7 @@ Phase 9 (daily cycle and notifications), Capacitor app, Firebase push, hardening
 - Before submitting: `APP_RATE_LIMIT_DEBUG` must be off on Render.
 
 ## Open items
+0. Performance work: merge `perf/backend-etag-dashboard` after `feature/notification-icon`, check Render, then Phase 2.
 1. Publish the frontend on Netlify (owner, manual, in bulk). Afterwards make `acceptRules` required on the server. Merge and deploy `feature/notification-icon` (it includes `feature/leader-dashboard-status`, `feature/level-badges-header`, `feature/answer-reactions` and `feature/answer-highlights`) before or together with that publish.
 2. Rate limiter: DONE. The owner verified on 27 Nov 2026 that Render has `APP_RATE_LIMIT_CLIENT_IP_HEADER=CF-Connecting-IP`, that `APP_RATE_LIMIT_NETLIFY_SIGN_SECRET` matches the Netlify variable, and that `APP_RATE_LIMIT_DEBUG` is not set (debug off). Optional re-test: 12 wrong logins in a row should end in 429.
 3. `fix/android-allow-backup` (`android:allowBackup="false"`) if not merged yet.
