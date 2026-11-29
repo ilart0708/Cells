@@ -40,7 +40,7 @@ Part of the performance plan the owner approved on 29 Nov 2026: Phase 1 (backend
 - Postman folder "Performance (conditional GET and dashboard)" with cURLs. Deploy: backend (Render) before the frontend (Netlify).
 - **Phase 2 is the branch above.** Original plan: frontend cache with stale-while-revalidate and offline reading for leader and member screens. Rules the owner set: cache room list, room names, roster, devotion history and past passages, Bible books, level/XP summary. Never cache answer text, tokens or credentials. Cache is cleared on logout and keyed by user id. Admin data stays in memory only (not written to the device). Whose-turn screens keep short polling and are never served from the persistent cache alone.
 
-### Branch `feature/notification-icon` (pushed, NOT merged; built on `feature/leader-dashboard-status`)
+### Merged: `feature/notification-icon` (carried the stacked leader-dashboard, level-badges, reactions and highlights branches)
 ### Merged into `main` on 27 Nov 2026 (PRs #41 to #44)
 All of the stacked branches below are merged. PR #44 contained the whole stack, so none of them needs a separate merge, and the branches can be deleted. None of this was compiled or built by Claude: check the Render build log and the next Netlify build, and fix any small errors on a new branch.
 
