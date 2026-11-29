@@ -8,6 +8,7 @@ import BaseDialog from './BaseDialog.vue'
 import CycleIndicator from './CycleIndicator.vue'
 import FlameIcon from './FlameIcon.vue'
 import LevelBadge from './LevelBadge.vue'
+import SavedCopyNotice from './SavedCopyNotice.vue'
 
 const props = defineProps({
   // [{ label, to, alsoActiveOn?, more? }]. alsoActiveOn lists route names (such as a detail page) that keep this
@@ -121,6 +122,7 @@ async function logout() {
 
       <main class="flex-1 p-4 pb-24 md:p-8">
         <CycleIndicator class="mb-3" />
+        <SavedCopyNotice />
         <RouterView />
       </main>
     </div>

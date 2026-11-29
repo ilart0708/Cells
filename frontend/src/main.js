@@ -7,6 +7,7 @@ import App from './App.vue'
 import router from './router'
 import { useAuthStore } from './stores/auth'
 import { configureHttp } from './api/http'
+import { clearAllCachedData } from './services/dataCache'
 import { setNotificationOpenHandler } from './services/push'
 import { isNative } from './platform'
 import { ROLE_HOME } from './constants/roles'
@@ -23,8 +24,10 @@ async function bootstrap() {
   const auth = useAuthStore(pinia)
   configureHttp({
     getToken: () => auth.accessToken,
+    getUser: () => auth.user,
     refresh: auth.refresh,
     onSessionExpired: () => {
+      clearAllCachedData() // the session is over: no saved copy may stay on the device
       auth.clearSession()
       router.push({ name: 'login' })
     },
