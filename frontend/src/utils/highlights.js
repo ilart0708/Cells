@@ -41,3 +41,19 @@ export function shiftForTrim(draft, ranges) {
     .map((r) => ({ start: Math.max(0, r.start - lead), end: Math.min(trimmed.length, r.end - lead) }))
     .filter((r) => r.end > r.start)
 }
+
+// ---------- reacting to a selected passage of someone else's answer ----------
+export const MAX_PASSAGE_LENGTH = 300
+const isWordChar = (ch) => ch !== undefined && /[\p{L}\p{N}'’-]/u.test(ch)
+
+// Widens a selection to whole words and leaves surrounding spaces out. Returns { start, end } or null if no text.
+export function snapToWords(content, selStart, selEnd) {
+  let start = Math.max(0, Math.min(selStart, selEnd))
+  let end = Math.min(content.length, Math.max(selStart, selEnd))
+  while (start < end && /\s/.test(content[start])) start++
+  while (end > start && /\s/.test(content[end - 1])) end--
+  if (end <= start) return null
+  while (start > 0 && isWordChar(content[start - 1]) && isWordChar(content[start])) start--
+  while (end < content.length && isWordChar(content[end - 1]) && isWordChar(content[end])) end++
+  return { start, end }
+}

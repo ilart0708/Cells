@@ -1,4 +1,4 @@
-# CELLS - Handoff status (last updated 30 November 2026)
+# CELLS - Handoff status (last updated 1 December 2026)
 
 For anyone (or any Claude session, on any account) continuing this work. Read this first. The Roadmap, Product Concept and Design System Guide are the source of truth for product rules. A copy of this note also lives in the Claude Project "Cells" as `claude/CELLS - Handoff Status (28 Nov 2026).md`.
 
@@ -19,7 +19,19 @@ For anyone (or any Claude session, on any account) continuing this work. Read th
 - A Stop hook sometimes claims "unpushed commits". It has been wrong every time; verify with `git ls-remote --heads origin <branch>` against `git rev-parse HEAD`.
 - Screenshots for Play are done; the owner does not want them retaken.
 
-## Current state of work (30 Nov 2026)
+## Current state of work (1 Dec 2026)
+
+### Branch `feature/passage-reactions` (pushed, NOT merged, STACKED on `feature/share-story`, not compiled or built by Claude) - react to selected words
+Merge `feature/share-story` first (this branch uses migration V28 after V27 and edits the same answer files). The owner removes the Download button from `ShareStoryDialog.vue` himself.
+- **What it does.** A member selects words in a fellow member's shared answer; a wheel with the four reactions (Amen, Encouraged, Helpful, Praying) appears; one tap reacts to just that part. Selection snaps to whole words. Phone: the wheel is a bar at the bottom of the screen (the phone's own Copy menu sits above a selection); computer (640px+): it floats next to the selection. Reacted parts are listed under the answer as a quote with counts ("Members reacted to"); "Take back my reaction" removes one's own.
+- **Rules.** Same as whole-answer reactions (room member, not your own answer, not removed, only after you could read the answers) plus: passage inside the text and not blank, max 300 characters, max 3 different passages per person per answer (answer row locked while counting). Counts only, never names. The author sees the counts on their own answer. Not on the story picture or public page. No notification yet. Leader cannot react to passages (members only).
+- **Backend.** `V28__passage_reactions.sql`; package `reaction/`: `PassageReaction`, `PassageReactionRepository`, `PassageReactionService`, `PassageReactionSummary`, `PassageReactionRequest`, `MemberPassageReactionController` (`/api/v1/member/rooms/{roomId}/submissions/{submissionId}/passage-reactions` GET, PUT, DELETE `?start=&end=`). `ReactionService.checkedForMember` is now package-visible. `MemberSubmissionResponse` has a new last field `passages` (empty for removed answers), filled by `SubmissionReadService`. Offsets are UTF-16 positions in the saved (trimmed) answer text, like highlights.
+- **Frontend.** `components/PassageReactions.vue` (wraps `AnswerText`; reads the selection via `selectionchange`, only trusts it when the shown text equals the answer text), `snapToWords` in `utils/highlights.js`, API in `api/reactions.js`, used in `SubmissionsPanel.vue` and the own-answer card of `MemberCurrentDevotionView.vue`. `AnswerText.vue` marks its text with `data-answer-body`.
+- **Postman** folder "Passage reactions (react to selected words)". Privacy policy and `docs/play-store.md` updated.
+- **Owner steps.** Deploy the backend before the frontend; check Flyway applied V28; `.\mvnw.cmd -q -DskipTests compile`; publish Netlify by hand; `npm run cap:sync` for the app.
+- **Open / try on a real phone.** Text selection inside the Android app (long-press handles, bottom bar placement, keyboard-less selection) is untested; expect a round of fixes. Possible later: notify the author, let the leader react to passages, mark reacted parts inside the text itself.
+
+## Earlier work (30 Nov 2026)
 
 ### Branch `feature/share-story` (pushed, NOT merged, not compiled or built by Claude) - share an answer as an Instagram/Facebook story
 Member view. A shared answer can become a 1080x1920 story picture with the CELLS logo, the passage reference (labelled NIV, no verse text: NIV is copyrighted) and the answer, never a name, room or church.

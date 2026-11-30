@@ -14,6 +14,7 @@ import ProgressBar from '../../components/ProgressBar.vue'
 import RoomTitle from '../../components/RoomTitle.vue'
 import SubmissionForm from '../../components/SubmissionForm.vue'
 import AnswerSharePanel from '../../components/AnswerSharePanel.vue'
+import PassageReactions from '../../components/PassageReactions.vue'
 import SubmissionsPanel from '../../components/SubmissionsPanel.vue'
 import { usePolling } from '../../composables/usePolling'
 import { formatDay } from '../../utils/dates'
@@ -314,11 +315,19 @@ watch(() => props.roomId, loadAll)
           <p class="text-xs font-bold uppercase tracking-[2px] text-gold-700">Shared</p>
           <h2 class="text-lg font-bold text-navy-900">You shared your understanding</h2>
           <p class="text-sm text-muted">{{ formatDateTime(board.mySubmission.submittedAt) }}</p>
-          <AnswerText
+          <PassageReactions
+            :room-id="roomId"
+            :submission-id="board.mySubmission.id"
             :content="board.mySubmission.content"
-            :takeaway="board.mySubmission.takeaway ?? ''"
-            :highlights="board.mySubmission.highlights ?? []"
-          />
+            :refresh-key="answersKey"
+            readonly
+          >
+            <AnswerText
+              :content="board.mySubmission.content"
+              :takeaway="board.mySubmission.takeaway ?? ''"
+              :highlights="board.mySubmission.highlights ?? []"
+            />
+          </PassageReactions>
           <AnswerSharePanel
             :room-id="roomId"
             :submission-id="board.mySubmission.id"

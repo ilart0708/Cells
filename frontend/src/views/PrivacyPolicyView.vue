@@ -4,7 +4,7 @@
 import { CONTACT_EMAIL, OPERATOR_NAME } from '../constants/contact'
 
 const APP_NAME = 'CELLS'
-const LAST_UPDATED = '30 November 2026'
+const LAST_UPDATED = '1 December 2026'
 
 const sections = [
   {
@@ -22,7 +22,7 @@ const sections = [
       'What you write: your understanding of each passage, including any key sentences you highlight and the one-line takeaway you add, and the summaries or reflections a leader writes.',
       'Participation records: whether you submitted on a given day, a day off granted by your leader, and the experience points you earned.',
       'If you register a group yourself without an invitation: your church’s name, your pastor’s name and, if you choose to give it, your pastor’s email address. This shows who the group answers to. We do not contact your pastor today.',
-      'Reactions: if you react to a shared answer (Amen, Encouraged, Helpful or Praying), we store which reaction you chose and which answer it was about.',
+      'Reactions: if you react to a shared answer (Amen, Encouraged, Helpful or Praying), we store which reaction you chose and which answer it was about. If you react to selected words in an answer, we also store which part of the text you selected.',
       'Sharing choice: when you share an answer you can tick “Allow sharing outside CELLS” (off unless you tick it). We store your choice and, while it is on, a random link code for that answer.',
       'Reports: if you report another member’s answer, we store the reason you chose, your optional note, and which answer it was about.',
       'If you turn on notifications: a device token, so your phone can receive reminders.',
@@ -48,7 +48,7 @@ const sections = [
     title: 'Who can see what',
     list: [
       'Your written understanding, with its highlights and takeaway, is shown to your cell group: your leader and the members of your room.',
-      'Reactions to an answer are shown to your cell group as counts only (for example “3 Amen”). Nobody is shown who reacted.',
+      'Reactions to an answer are shown to your cell group as counts only (for example “3 Amen”), including the counts for a selected part of an answer. Nobody is shown who reacted.',
       'If you allow sharing outside CELLS, members of your room can make a story picture from your answer, and anyone who scans its QR code or opens its link can read the passage reference, your takeaway and your answer (with highlights). Your name, room, church, leader and date are never shown. The picture is drawn on the member’s own device, and we do not store it. You can switch this off at any time and the link stops working at once; a leader removing a reported answer also stops it. Once someone has saved a picture, we cannot take that copy back.',
       'If an answer is reported, only the leader of that room sees the answer, the reason and the note (if one was written). The leader never sees who made the report. The leader can keep the answer or remove it. A removed answer’s text is replaced with “This answer was removed by the leader.” and still counts for participation and experience points.',
       'If a leader registered the group without an invitation, the pastor’s name they typed is shown with a “not verified” note to the members of that group and to administrators. A pastor’s email address, if given, is shown only to administrators.',
