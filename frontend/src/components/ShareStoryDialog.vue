@@ -45,9 +45,9 @@ async function share() {
   note.value = ''
   try {
     const result = await shareStoryImage(canvas.value)
-    if (result === 'saved') note.value = 'Your picture was saved. Open it from your photos to post it.'
+    if (result === 'saved') note.value = 'Your picture was downloaded. Look in your Downloads folder to post it.'
   } catch {
-    note.value = 'The picture could not be shared. Please try Save picture.'
+    note.value = 'The picture could not be shared. Please try Download.'
   } finally {
     busy.value = false
   }
@@ -58,10 +58,11 @@ async function save() {
   busy.value = true
   note.value = ''
   try {
-    await saveStoryImage(canvas.value)
-    note.value = 'Your picture was saved.'
+    const result = await saveStoryImage(canvas.value)
+    if (result === 'downloaded') note.value = 'Your picture was downloaded. Look in your Downloads folder.'
+    else if (result === 'shared') note.value = 'Choose “Save image” or Photos in the list to keep it on your phone.'
   } catch {
-    note.value = 'The picture could not be saved.'
+    note.value = 'The picture could not be downloaded.'
   } finally {
     busy.value = false
   }
@@ -102,7 +103,7 @@ async function save() {
 
       <div class="flex flex-wrap justify-end gap-3">
         <button type="button" :class="btnOutline" @click="open = false">Close</button>
-        <button type="button" :class="btnOutline" :disabled="busy || state !== 'ready'" @click="save">Save picture</button>
+        <button type="button" :class="btnOutline" :disabled="busy || state !== 'ready'" @click="save">Download</button>
         <button type="button" :class="btnPrimary" :disabled="busy || state !== 'ready'" @click="share">Share</button>
       </div>
     </div>

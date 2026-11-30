@@ -58,7 +58,16 @@ export async function shareStoryImage(canvas) {
   return 'saved'
 }
 
-/** Always downloads the picture (a button for the website). */
+/**
+ * The Download button. On the website the browser saves the file. In the app a web download does nothing, and the
+ * phone has no folder this app can write to that shows up in Photos, so the system share sheet opens instead: it
+ * has "Save image" / Photos / Files. Returns 'downloaded', 'shared' or 'cancelled'.
+ */
 export async function saveStoryImage(canvas) {
+  if (isNative) {
+    const result = await shareOnPhone(canvas)
+    return result === 'cancelled' ? 'cancelled' : 'shared'
+  }
   saveBlob(await canvasToBlob(canvas))
+  return 'downloaded'
 }

@@ -29,6 +29,7 @@ Member view. A shared answer can become a 1080x1920 story picture with the CELLS
 - **Hebrew** appears on the card footer and the public page. **Privacy policy** and `docs/play-store.md` (Data safety) updated.
 - **Postman:** folder "Sharing outside CELLS (story pictures)" with cURLs; the submit request now has `allowSharing`.
 - **Owner steps.** (1) Deploy backend (Render) BEFORE the frontend and confirm Flyway applied V27. (2) Compile: `.\mvnw.cmd -q -DskipTests compile`. (3) `npm install` in `frontend` (new `@capacitor/filesystem` and `@capacitor/share`, ^8.0.0 assumed; the lockfile is not updated, commit it), then `npm run cap:sync`, raise `versionCode`, rebuild. (4) Set `VITE_PUBLIC_SITE_URL` if the site address changes (`.env.native`). (5) Publish Netlify by hand.
+- **Download button (30 Nov, later).** Renamed from "Save picture". On the website it downloads the PNG; in the app a web download does nothing, so it opens the system share sheet (pick Save image or Photos). Still to try on a real phone.
 - **Open.** The second feature the owner mentioned was never described. Android share not tried on a real phone. If the Vue build fails, send the log and fix on this branch.
 
 ## Earlier work (28 Nov 2026)
