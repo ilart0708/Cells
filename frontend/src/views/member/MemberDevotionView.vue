@@ -74,7 +74,7 @@ watch(() => [props.roomId, props.devotionId], load)
         :date="devotion.date"
       />
 
-      <SubmissionsPanel :room-id="roomId" :devotion-id="devotionId">
+      <SubmissionsPanel :room-id="roomId" :devotion-id="devotionId" :reference="devotion.reference">
         <template #locked>
           <RouterLink :to="{ name: 'member-devotion-current', params: { roomId } }" :class="btnPrimary">
             Go to today’s devotion

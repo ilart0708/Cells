@@ -144,6 +144,8 @@ Android Studio's Gradle sync can take several minutes the first time.
 
 After every change to the Vue code run `npm run cap:sync` again, then Run.
 
+The story-sharing feature added `@capacitor/filesystem` and `@capacitor/share`: run `npm install` once (commit the updated lockfile) before `npm run cap:sync`, and raise `versionCode`. The QR code on a story opens `VITE_PUBLIC_SITE_URL` (in `.env.native`).
+
 ## 5. Check that it works
 
 1. Log in on the phone with a member account. You should land on the member home.

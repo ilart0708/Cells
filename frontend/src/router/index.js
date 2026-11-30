@@ -259,6 +259,13 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      path: '/s/:token',
+      name: 'shared-story',
+      component: () => import('../views/SharedStoryView.vue'),
+      props: true,
+      meta: { public: true },
+    },
+    {
       path: '/delete-account',
       name: 'delete-account',
       component: () => import('../views/DeleteAccountInfoView.vue'),

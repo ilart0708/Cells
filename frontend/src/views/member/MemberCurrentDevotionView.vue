@@ -13,6 +13,7 @@ import ParticipationOrderList from '../../components/ParticipationOrderList.vue'
 import ProgressBar from '../../components/ProgressBar.vue'
 import RoomTitle from '../../components/RoomTitle.vue'
 import SubmissionForm from '../../components/SubmissionForm.vue'
+import AnswerSharePanel from '../../components/AnswerSharePanel.vue'
 import SubmissionsPanel from '../../components/SubmissionsPanel.vue'
 import { usePolling } from '../../composables/usePolling'
 import { formatDay } from '../../utils/dates'
@@ -37,6 +38,7 @@ let latestRequest = 0
 const draft = ref('')
 const draftTakeaway = ref('') // optional one-line key point
 const draftHighlights = ref([]) // marked passages of the draft: [{ start, end }]
+const draftAllowSharing = ref(false) // off unless ticked
 const draftFor = ref(null) // which devotion the draft was written for
 const staleDraft = ref('') // text that was not shared before a new day's devotion replaced the old one
 const fieldError = ref('')
@@ -93,6 +95,7 @@ async function loadAll() {
   draft.value = ''
   draftTakeaway.value = ''
   draftHighlights.value = []
+  draftAllowSharing.value = false
   draftFor.value = null
   staleDraft.value = ''
   notice.value = ''
@@ -151,6 +154,14 @@ function askSubmit() {
   Object.assign(submit, { open: true, busy: false, error: '' })
 }
 
+const shareMessage = computed(
+  () =>
+    'Once you share it, your answer can’t be edited or deleted. Your leader and the other members of this room can read it, and the next member in the order can take their turn.' +
+    (draftAllowSharing.value
+      ? ' You also allowed members to share it outside CELLS without your name. You can turn that off later.'
+      : ''),
+)
+
 async function confirmSubmit() {
   if (submit.busy || !devotion.value) return
   submit.busy = true
@@ -162,11 +173,13 @@ async function confirmSubmit() {
       draft.value.trim(),
       draftTakeaway.value.trim(),
       shiftForTrim(draft.value, draftHighlights.value),
+      draftAllowSharing.value,
     )
     submit.open = false
     draft.value = ''
     draftTakeaway.value = ''
     draftHighlights.value = []
+    draftAllowSharing.value = false
     draftFor.value = null
     notice.value = 'Your understanding was shared. Thank you!'
     announcement.value = notice.value
@@ -288,6 +301,7 @@ watch(() => props.roomId, loadAll)
           v-model="draft"
           v-model:takeaway="draftTakeaway"
           v-model:highlights="draftHighlights"
+          v-model:allow-sharing="draftAllowSharing"
           :error="fieldError"
           :saving="submit.busy"
           @submit="askSubmit"
@@ -304,6 +318,19 @@ watch(() => props.roomId, loadAll)
             :content="board.mySubmission.content"
             :takeaway="board.mySubmission.takeaway ?? ''"
             :highlights="board.mySubmission.highlights ?? []"
+          />
+          <AnswerSharePanel
+            :room-id="roomId"
+            :submission-id="board.mySubmission.id"
+            :allow-sharing="board.mySubmission.allowSharing ?? false"
+            :share-token="board.mySubmission.shareToken ?? null"
+            :story="{
+              reference: devotion.reference,
+              takeaway: board.mySubmission.takeaway ?? '',
+              content: board.mySubmission.content,
+              highlights: board.mySubmission.highlights ?? [],
+            }"
+            @changed="fetchBoard('poll')"
           />
         </section>
 
@@ -347,6 +374,7 @@ watch(() => props.roomId, loadAll)
           :room-id="roomId"
           :devotion-id="devotion.id"
           :refresh-key="answersKey"
+          :reference="devotion.reference"
           hide-own
         />
         <GuidancePanel :room-id="roomId" :devotion-id="devotion.id" :refresh-key="answersKey" />
@@ -367,7 +395,7 @@ watch(() => props.roomId, loadAll)
     <ConfirmDialog
       v-model:open="submit.open"
       title="Share your understanding?"
-      message="Once you share it, your answer can’t be edited or deleted. Your leader and the other members of this room can read it, and the next member in the order can take their turn."
+      :message="shareMessage"
       confirm-label="Share"
       :busy="submit.busy"
       :error="submit.error"

@@ -1,4 +1,4 @@
-# CELLS - Handoff status (last updated 29 November 2026, evening)
+# CELLS - Handoff status (last updated 30 November 2026)
 
 For anyone (or any Claude session, on any account) continuing this work. Read this first. The Roadmap, Product Concept and Design System Guide are the source of truth for product rules. A copy of this note also lives in the Claude Project "Cells" as `claude/CELLS - Handoff Status (28 Nov 2026).md`.
 
@@ -19,7 +19,19 @@ For anyone (or any Claude session, on any account) continuing this work. Read th
 - A Stop hook sometimes claims "unpushed commits". It has been wrong every time; verify with `git ls-remote --heads origin <branch>` against `git rev-parse HEAD`.
 - Screenshots for Play are done; the owner does not want them retaken.
 
-## Current state of work (28 Nov 2026)
+## Current state of work (30 Nov 2026)
+
+### Branch `feature/share-story` (pushed, NOT merged, not compiled or built by Claude) - share an answer as an Instagram/Facebook story
+Member view. A shared answer can become a 1080x1920 story picture with the CELLS logo, the passage reference (labelled NIV, no verse text: NIV is copyrighted) and the answer, never a name, room or church.
+- **Consent (option B).** The author ticks "Allow sharing outside CELLS" when submitting (UNTICKED by default) and can switch it off later (own answer, "You shared your understanding" card). Only answers with a share token show a Share button to other members; others say "The author keeps this inside CELLS."
+- **Backend.** Migration `V27__answer_public_sharing.sql` (`allow_public_share`, `share_token`, CHECK that they agree, unique index). Token = 32 random bytes base64url, exists only while sharing is on; switching off, leader removal (`DevotionSubmission.moderate`) or account deletion kills the link. New package `sharing/` (`MemberSharingController` PUT/DELETE `/api/v1/member/rooms/{roomId}/submissions/{submissionId}/sharing`, `PublicStoryController` GET `/api/v1/public/shared/{token}`, anonymous, `no-store`, `X-Robots-Tag: noindex, nofollow`). `SecurityConfig` permits that one GET; `RateLimitFilter` limits it per IP. Submit request takes optional `allowSharing`; answer responses carry `allowSharing` and `shareToken` (members see others' tokens only for opted-in answers).
+- **Frontend.** `SubmissionForm.vue` checkbox; `AnswerSharePanel.vue` (switch + button), `ShareStoryDialog.vue` (preview, Share, Save picture); `SubmissionsPanel.vue` Share button (new `reference` prop); public page `views/SharedStoryView.vue` at `/s/:token` (noindex meta, NIV link, Hebrew ישוע המלך "Jesus is King", link "Leader? Don't have a cell yet?" to `/register`). Picture drawn on the device with canvas: `utils/storyCard.js`; own QR encoder `utils/qr.js` (no package could be installed; decoded OK with OpenCV); `utils/shareImage.js` (Web Share API, download fallback, Capacitor on Android). The QR is added only when the answer is too long to fit.
+- **Hebrew** appears on the card footer and the public page. **Privacy policy** and `docs/play-store.md` (Data safety) updated.
+- **Postman:** folder "Sharing outside CELLS (story pictures)" with cURLs; the submit request now has `allowSharing`.
+- **Owner steps.** (1) Deploy backend (Render) BEFORE the frontend and confirm Flyway applied V27. (2) Compile: `.\mvnw.cmd -q -DskipTests compile`. (3) `npm install` in `frontend` (new `@capacitor/filesystem` and `@capacitor/share`, ^8.0.0 assumed; the lockfile is not updated, commit it), then `npm run cap:sync`, raise `versionCode`, rebuild. (4) Set `VITE_PUBLIC_SITE_URL` if the site address changes (`.env.native`). (5) Publish Netlify by hand.
+- **Open.** The second feature the owner mentioned was never described. Android share not tried on a real phone. If the Vue build fails, send the log and fix on this branch.
+
+## Earlier work (28 Nov 2026)
 
 ### Branch `perf/frontend-cache` (pushed, NOT merged; built on `main` after PR #46) - performance Phase 2
 Frontend only, no backend change, no new endpoint (so no Postman request). Not compiled or built by Claude; the cache rules were sanity-checked with a throwaway Node script (not committed, tests are skipped per CLAUDE.md).

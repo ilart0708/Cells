@@ -6,10 +6,10 @@ import { request } from './http'
 export const getParticipationBoard = (roomId) => request(`/member/rooms/${roomId}/participation/today`)
 
 // takeaway (one line) and highlights ([{ start, end }] inside content) are optional.
-export const submitUnderstanding = (roomId, devotionId, content, takeaway = '', highlights = []) =>
+export const submitUnderstanding = (roomId, devotionId, content, takeaway = '', highlights = [], allowSharing = false) =>
   request(`/member/rooms/${roomId}/devotions/${devotionId}/submissions`, {
     method: 'POST',
-    body: { content, takeaway: takeaway || null, highlights },
+    body: { content, takeaway: takeaway || null, highlights, allowSharing },
   })
 
 // { unlocked, lockedMessage, submittedCount, submissions }. While locked there is no text, only the count.

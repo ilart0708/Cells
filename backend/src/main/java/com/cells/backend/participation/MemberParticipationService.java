@@ -108,7 +108,7 @@ public class MemberParticipationService {
 
     @Transactional
     public SubmissionResponse submit(Long memberId, Long roomId, Long devotionId, String rawContent,
-                                     String rawTakeaway, List<HighlightRange> rawHighlights) {
+                                     String rawTakeaway, List<HighlightRange> rawHighlights, boolean allowSharing) {
         // 1. Cheap check first, so strangers never reach the lock.
         if (roomMemberRepository.findRoomOf(memberId, roomId, RoomStatus.ACTIVE).isEmpty()) {
             throw roomNotFound();
@@ -162,8 +162,11 @@ public class MemberParticipationService {
         String takeaway = (rawTakeaway == null || rawTakeaway.isBlank()) ? null : rawTakeaway.strip();
         String highlights = Highlights.encode(Highlights.validated(rawHighlights, content.length()));
 
+        // The author's choice to let others share this outside CELLS: off unless they ticked it.
+        String shareToken = allowSharing ? ShareTokens.newToken() : null;
+
         DevotionSubmission saved = submissionRepository.save(
-                new DevotionSubmission(devotionId, roomId, memberId, content, takeaway, highlights));
+                new DevotionSubmission(devotionId, roomId, memberId, content, takeaway, highlights, shareToken));
 
         // EXP is awarded here, in the same transaction, and only after every check above has passed.
         // That is what "verified and eligible" means: waiting, exempt and blocked members never get here.

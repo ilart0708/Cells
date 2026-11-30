@@ -7,6 +7,7 @@ import AnswerText from './AnswerText.vue'
 import ParticipationBadge from './ParticipationBadge.vue'
 import ReactionBar from './ReactionBar.vue'
 import ReportAnswerDialog from './ReportAnswerDialog.vue'
+import ShareStoryDialog from './ShareStoryDialog.vue'
 
 const props = defineProps({
   roomId: { type: Number, required: true },
@@ -15,6 +16,8 @@ const props = defineProps({
   refreshKey: { type: [String, Number], default: '' },
   // Leave out my own answer (the page already shows it elsewhere).
   hideOwn: { type: Boolean, default: false },
+  // The passage, e.g. "John 3:16": printed on a story picture.
+  reference: { type: String, default: '' },
 })
 
 const reportOpen = ref(false)
@@ -30,6 +33,14 @@ function startReport(answer) {
 function onReported(id) {
   reported.value = new Set([...reported.value, id])
   reportNotice.value = 'Thank you. Your leader will review it.'
+}
+
+const shareOpen = ref(false)
+const shareAnswer = ref(null)
+
+function startShare(answer) {
+  shareAnswer.value = answer
+  shareOpen.value = true
 }
 
 const state = ref('loading') // loading | ready | error
@@ -124,6 +135,12 @@ watch(() => props.refreshKey, () => load({ quiet: true }))
           :summary="answer.reactions"
           :readonly="answer.you"
         />
+        <div v-if="!answer.removed && reference" class="flex flex-wrap items-center justify-end gap-3">
+          <button v-if="answer.shareToken" type="button" :class="btnOutline" @click="startShare(answer)">
+            Share as a story<span class="sr-only"> ({{ answer.fullName }}’s answer, without the name)</span>
+          </button>
+          <p v-else-if="!answer.you" class="text-sm text-muted">The author keeps this inside CELLS.</p>
+        </div>
         <div v-if="!answer.you && !answer.removed" class="flex justify-end">
           <span v-if="reported.has(answer.id)" class="text-sm font-semibold text-muted">Reported</span>
           <button
@@ -140,6 +157,17 @@ watch(() => props.refreshKey, () => load({ quiet: true }))
     <p v-if="reportNotice" role="status" class="rounded-xl bg-gold-50 px-4 py-3 text-sm font-semibold text-navy-900">
       {{ reportNotice }}
     </p>
+    <ShareStoryDialog
+      v-if="shareAnswer"
+      v-model:open="shareOpen"
+      :share-token="shareAnswer.shareToken"
+      :story="{
+        reference,
+        takeaway: shareAnswer.takeaway ?? '',
+        content: shareAnswer.content,
+        highlights: shareAnswer.highlights ?? [],
+      }"
+    />
     <ReportAnswerDialog v-model:open="reportOpen" :room-id="roomId" :submission-id="reportTarget" @reported="onReported" />
   </section>
 </template>
