@@ -33,6 +33,14 @@ public class DevotionSubmission {
     @Column(length = 100)
     private String highlights;
 
+    /** The author's choice: other members may share this answer outside CELLS (anonymous image story and public page). */
+    @Column(name = "allow_public_share", nullable = false)
+    private boolean allowPublicShare;
+
+    /** Random link key of the public page; present exactly while allowPublicShare is true. */
+    @Column(name = "share_token", length = 64)
+    private String shareToken;
+
     @Column(name = "submitted_at", nullable = false, updatable = false)
     private Instant submittedAt = Instant.now();
 
@@ -60,6 +68,15 @@ public class DevotionSubmission {
         this.highlights = highlights;
     }
 
+    /** Used when the author ticks "Allow sharing outside CELLS" while submitting; shareToken is the new random key. */
+    public DevotionSubmission(Long devotionId, Long roomId, Long memberId, String content,
+                              String takeaway, String highlights, String shareToken) {
+        this(devotionId, roomId, memberId, content, takeaway, highlights);
+        if (shareToken != null) {
+            enableSharing(shareToken);
+        }
+    }
+
     public Long getId() { return id; }
     public Long getDevotionId() { return devotionId; }
     public Long getRoomId() { return roomId; }
@@ -67,14 +84,31 @@ public class DevotionSubmission {
     public String getContent() { return content; }
     public String getTakeaway() { return takeaway; }
     public String getHighlights() { return highlights; }
+    public boolean isAllowPublicShare() { return allowPublicShare; }
+    public String getShareToken() { return shareToken; }
     public Instant getSubmittedAt() { return submittedAt; }
     public Instant getModeratedAt() { return moderatedAt; }
 
-    /** Removes the text only. The row stays, so participation and EXP are unchanged. */
+    /** Switches public sharing on. A token that is already set is kept, so the link does not change. */
+    public void enableSharing(String newToken) {
+        if (this.shareToken == null) {
+            this.shareToken = newToken;
+        }
+        this.allowPublicShare = true;
+    }
+
+    /** Switches public sharing off and forgets the link, so it stops working at once. */
+    public void disableSharing() {
+        this.allowPublicShare = false;
+        this.shareToken = null;
+    }
+
+    /** Removes the text only. The row stays, so participation and EXP are unchanged. The public link dies too. */
     public void moderate(Instant now) {
         this.content = REMOVED_TEXT;
         this.takeaway = null;
         this.highlights = null;
+        disableSharing();
         this.moderatedAt = now;
     }
 

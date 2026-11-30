@@ -16,6 +16,8 @@ defineEmits(['submit'])
 const model = defineModel({ type: String, default: '' })
 const takeaway = defineModel('takeaway', { type: String, default: '' })
 const highlights = defineModel('highlights', { type: Array, default: () => [] })
+// Off unless the author ticks it: other members can then share this answer outside CELLS (anonymously).
+const allowSharing = defineModel('allowSharing', { type: Boolean, default: false })
 const id = useId()
 const textarea = ref(null)
 const markNote = ref('')
@@ -126,6 +128,22 @@ const describedBy = computed(() => (props.error ? `${id}-hint ${id}-error` : `${
       />
       <p :id="`${id}-takeaway-hint`" class="mt-1 text-sm text-muted">
         One line you want everyone to remember. {{ takeaway.length }} / {{ MAX_TAKEAWAY }}.
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-line bg-app-bg p-4">
+      <label class="flex min-h-11 cursor-pointer items-start gap-3">
+        <input
+          v-model="allowSharing"
+          type="checkbox"
+          :aria-describedby="`${id}-share-hint`"
+          class="mt-0.5 size-6 shrink-0 accent-navy-900"
+        />
+        <span class="min-w-0 text-sm font-semibold text-navy-900">Allow sharing outside CELLS</span>
+      </label>
+      <p :id="`${id}-share-hint`" class="mt-1 pl-9 text-sm text-muted">
+        Optional. Members of your room can turn your answer into an anonymous story picture for Instagram or Facebook.
+        Your name, room and church are never shown. You can turn this off later.
       </p>
     </div>
 

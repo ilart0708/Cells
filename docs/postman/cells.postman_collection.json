@@ -803,10 +803,10 @@
                 "submissions"
               ]
             },
-            "description": "When the submission unlocks the next member, that member gets YOUR_TURN. Role: MEMBER. Optional: takeaway (one line, max 200) and highlights (up to 5 non-overlapping ranges of characters in content, start included, end excluded; they are checked against the trimmed content, 400 with errors.highlights if they do not fit). Both are saved with the answer and cannot be changed later; the answer response and the answers lists return them.\n\ncURL:\n\n```\ncurl -X POST \"{{baseUrl}}/member/rooms/{{roomId}}/devotions/{{devotionId}}/submissions\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n  \"content\": \"God is love. He gave His Son.\",\n  \"takeaway\": \"God’s love is a gift.\",\n  \"highlights\": [{\"start\": 0, \"end\": 12}]\n}'\n```",
+            "description": "When the submission unlocks the next member, that member gets YOUR_TURN. Role: MEMBER. Optional: takeaway (one line, max 200) and highlights (up to 5 non-overlapping ranges of characters in content, start included, end excluded; they are checked against the trimmed content, 400 with errors.highlights if they do not fit). Both are saved with the answer and cannot be changed later; the answer response and the answers lists return them. Optional: allowSharing (default false). When true, other members can share this answer outside CELLS as an anonymous story; the response then carries allowSharing and a random shareToken (null when off), and the room's answers list shows the token to the other members of the room only.\n\ncURL:\n\n```\ncurl -X POST \"{{baseUrl}}/member/rooms/{{roomId}}/devotions/{{devotionId}}/submissions\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n  \"content\": \"God is love. He gave His Son.\",\n  \"takeaway\": \"God’s love is a gift.\",\n  \"highlights\": [{\"start\": 0, \"end\": 12}],\n  \"allowSharing\": false\n}'\n```",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"content\": \"God is love. He gave His Son.\",\n  \"takeaway\": \"God’s love is a gift.\",\n  \"highlights\": [{\"start\": 0, \"end\": 12}]\n}",
+              "raw": "{\n  \"content\": \"God is love. He gave His Son.\",\n  \"takeaway\": \"God’s love is a gift.\",\n  \"highlights\": [{\"start\": 0, \"end\": 12}],\n  \"allowSharing\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1550,6 +1550,109 @@
               ]
             },
             "description": "Log in as a LEADER. Fixed list; the response carries Cache-Control: private, max-age=86400 so the client does not ask again for a day.\n\ncURL:\n\n```\ncurl -i -X GET \"{{baseUrl}}/bible/books\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\"\n```"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sharing outside CELLS (story pictures)",
+      "item": [
+        {
+          "name": "Author allows sharing of their answer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/member/rooms/{{roomId}}/submissions/{{submissionId}}/sharing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "member",
+                "rooms",
+                "{{roomId}}",
+                "submissions",
+                "{{submissionId}}",
+                "sharing"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Log in as the MEMBER who wrote the answer (submissionId = the id of your own answer). Switches on \"Allow sharing outside CELLS\" and returns {allowSharing:true, shareToken}. Calling it again keeps the same token. Only the author can do this: 404 for someone else's answer or a room you are not in; 422 for an answer the leader removed. The public page address is <website>/s/<shareToken>.\n\ncURL:\n\n```\ncurl -X PUT \"{{baseUrl}}/member/rooms/{{roomId}}/submissions/{{submissionId}}/sharing\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\"\n```"
+          }
+        },
+        {
+          "name": "Author stops sharing their answer",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/member/rooms/{{roomId}}/submissions/{{submissionId}}/sharing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "member",
+                "rooms",
+                "{{roomId}}",
+                "submissions",
+                "{{submissionId}}",
+                "sharing"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Log in as the MEMBER who wrote the answer. Switches sharing off and deletes the token, so the old link and QR code stop working at once (404). Returns {allowSharing:false, shareToken:null}. Harmless if it was already off. Switching on again makes a new token.\n\ncURL:\n\n```\ncurl -X DELETE \"{{baseUrl}}/member/rooms/{{roomId}}/submissions/{{submissionId}}/sharing\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\"\n```"
+          }
+        },
+        {
+          "name": "Public story (no sign-in)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/public/shared/PASTE_SHARE_TOKEN_HERE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "shared",
+                "PASTE_SHARE_TOKEN_HERE"
+              ]
+            },
+            "description": "No login. The page behind a story's QR code. Returns {reference, takeaway, content, highlights} and never a name, room, church, leader or date. Headers: Cache-Control: no-store and X-Robots-Tag: noindex, nofollow. 404 if the token is wrong or sharing was switched off or the answer was removed. Rate-limited per client address (429).\n\ncURL:\n\n```\ncurl -i -X GET \"{{baseUrl}}/public/shared/PASTE_SHARE_TOKEN_HERE\" \\\n  -H \"Accept: application/json\"\n```"
           }
         }
       ]

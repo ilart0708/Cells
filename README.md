@@ -131,6 +131,7 @@ Rate limited like login. Screens: Account (inside each role's area) and the publ
 
 ## Reporting answers
 Members can report another member's answer (`POST /api/v1/member/rooms/{roomId}/submissions/{submissionId}/report`).
+Members who submit can tick "Allow sharing outside CELLS" (`allowSharing`). The author can switch it later with `PUT`/`DELETE /api/v1/member/rooms/{roomId}/submissions/{submissionId}/sharing`. Members then make an anonymous story picture, and its QR code opens the public page `/s/{token}` (`GET /api/v1/public/shared/{token}`, no login).
 The room's leader sees open reports (`GET /api/v1/leader/rooms/{roomId}/reports`, no reporter name) and either keeps the
 answer (`.../{reportId}/dismiss`) or removes its text (`.../{reportId}/remove-answer`). A removed answer still counts for
 participation and EXP. Screens: Report button in "What others shared", and Reports in the leader's room page.

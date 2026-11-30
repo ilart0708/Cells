@@ -94,6 +94,7 @@ and still counts for participation and EXP. The reporter is never shown. Use thi
 Reasons offered: Offensive or hateful, Harassment or bullying, Inappropriate or explicit, Spam or not related to the passage, Something else.
 Limits to be honest about:
 - Reports go to the room's leader, not to an administrator, and there is no per-user block.
+- Sharing outside CELLS is opt-in by the answer's author (off by default). A shared answer's passage reference, takeaway and text can be opened anonymously through a random link; no name, room or church. The picture is made on the device and not stored by us. Switching it off ends the link.
 - Reactions are warm only (Amen, Encouraged, Helpful, Praying) with no downvote, and show as counts without names.
 - Closed groups only: nobody can read a room's answers without an invitation, and a member sees others' answers only after sharing their own.
 - Everyone agrees to short community rules before an account is created, on the page where they join: members, invited leaders and

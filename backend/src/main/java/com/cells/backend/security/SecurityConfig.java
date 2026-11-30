@@ -4,6 +4,7 @@ import com.cells.backend.security.RestAccessDeniedHandler;
 import com.cells.backend.security.RestAuthenticationEntryPoint;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -38,6 +39,8 @@ public class SecurityConfig {
                                 "/api/v1/auth/logout",
                                 "/api/v1/invitations/preview",
                                 "/api/v1/invitations/accept").permitAll()
+                        // The anonymous page behind a shared story's QR code (the random key in the URL is the access).
+                        .requestMatchers(HttpMethod.GET, "/api/v1/public/shared/*").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth

@@ -41,6 +41,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final Set<String> LIMITED_PATHS =
             Set.of("/api/v1/auth/login", "/api/v1/auth/register-leader",
                     "/api/v1/invitations/accept", "/api/v1/account/delete");
+    // The public story page (GET). Every key shares one counter per visitor, so guessing keys is slowed down too.
+    private static final String PUBLIC_STORY_PREFIX = "/api/v1/public/shared/";
+    // Viewers of a story are many and read-only, so they get more room than sign-in attempts.
+    private static final int PUBLIC_STORY_FACTOR = 6;
     private static final int PURGE_THRESHOLD = 10_000;
 
     private record Window(long startedAtMs, int count) {
@@ -61,8 +65,15 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !"POST".equals(request.getMethod())
-                || !LIMITED_PATHS.contains(request.getRequestURI());
+        return !(isLimitedPost(request) || isPublicStoryRead(request));
+    }
+
+    private static boolean isLimitedPost(HttpServletRequest request) {
+        return "POST".equals(request.getMethod()) && LIMITED_PATHS.contains(request.getRequestURI());
+    }
+
+    private static boolean isPublicStoryRead(HttpServletRequest request) {
+        return "GET".equals(request.getMethod()) && request.getRequestURI().startsWith(PUBLIC_STORY_PREFIX);
     }
 
     @Override
@@ -70,7 +81,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
                                     FilterChain chain) throws ServletException, IOException {
         long now = clock.millis();
         long windowMs = props.window().toMillis();
-        String key = clientIp(request) + "|" + request.getRequestURI();
+        boolean storyRead = isPublicStoryRead(request);
+        // One bucket for all story keys: the visitor is limited, not each key.
+        String key = clientIp(request) + "|" + (storyRead ? PUBLIC_STORY_PREFIX : request.getRequestURI());
+        int maxRequests = storyRead ? props.maxRequests() * PUBLIC_STORY_FACTOR : props.maxRequests();
 
         if (props.debug()) {
             // Only while app.rate-limit.debug is true (APP_RATE_LIMIT_DEBUG on Render). Addresses are personal data:
@@ -91,7 +105,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             windows.values().removeIf(v -> now - v.startedAtMs() >= windowMs);
         }
 
-        if (w.count() > props.maxRequests()) {
+        if (w.count() > maxRequests) {
             // This filter runs BEFORE Spring Security's CORS filter, so without this the app (a different origin)
             // would receive a 429 with no CORS headers and the WebView would report an opaque network error
             // instead of "Too many attempts. Please wait N seconds". The website (same origin) never noticed.

@@ -18,6 +18,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /** Reading the written answers. Only the room's leader and its members ever get here. */
 @Service
@@ -99,11 +100,15 @@ public class SubmissionReadService {
         List<LeaderSubmissionResponse> found = submissionRepository.findForDevotion(devotionId);
         Map<Long, ReactionSummary> reactions = reactionService.summaries(
                 memberId, found.stream().map(LeaderSubmissionResponse::submissionId).toList());
+        // Only answers whose author allowed sharing outside CELLS carry a link key; everyone else gets none.
+        Map<Long, String> shareKeys = submissionRepository.findShareKeys(devotionId).stream()
+                .collect(Collectors.toMap(ShareKey::submissionId, ShareKey::shareToken));
         List<MemberSubmissionResponse> answers = found.stream()
                 .map(a -> new MemberSubmissionResponse(
                         a.submissionId(), a.participationNumber(), a.fullName(), a.content(), a.takeaway(), a.highlights(),
                         a.submittedAt(),
-                        a.memberId().equals(memberId), a.removedAt() != null, reactions.get(a.submissionId())))
+                        a.memberId().equals(memberId), a.removedAt() != null, reactions.get(a.submissionId()),
+                        shareKeys.containsKey(a.submissionId()), shareKeys.get(a.submissionId())))
                 .toList();
         return new MemberSubmissionsResponse(devotionResponse, true, null, answers.size(), answers);
     }

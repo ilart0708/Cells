@@ -31,7 +31,8 @@ public class MemberParticipationController {
             @AuthenticationPrincipal Jwt jwt, @PathVariable Long roomId, @PathVariable Long devotionId,
             @Valid @RequestBody SubmissionRequest request) {
         SubmissionResponse saved = participationService.submit(
-                memberId(jwt), roomId, devotionId, request.content(), request.takeaway(), request.highlights());
+                memberId(jwt), roomId, devotionId, request.content(), request.takeaway(), request.highlights(),
+                Boolean.TRUE.equals(request.allowSharing()));
         return ResponseEntity.status(HttpStatus.CREATED).header("Cache-Control", "no-store").body(saved);
     }
 

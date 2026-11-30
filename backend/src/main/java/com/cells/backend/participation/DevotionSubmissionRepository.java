@@ -1,6 +1,8 @@
 package com.cells.backend.participation;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -38,4 +40,18 @@ public interface DevotionSubmissionRepository extends JpaRepository<DevotionSubm
             order by s.submittedAt, s.id
             """)
     List<LeaderSubmissionResponse> findForDevotion(@Param("devotionId") Long devotionId);
+
+    // Locks the answer while its sharing choice changes, so two quick taps can never leave two different links.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from DevotionSubmission s where s.id = :id")
+    Optional<DevotionSubmission> findByIdForUpdate(@Param("id") Long id);
+
+    // The public page finds the answer by its random key.
+    Optional<DevotionSubmission> findByShareToken(String shareToken);
+
+    // The link keys of one devotion's answers that their authors allowed to be shared, in one query.
+    @Query("select new com.cells.backend.participation.ShareKey(s.id, s.shareToken) "
+            + "from DevotionSubmission s where s.devotionId = :devotionId "
+            + "and s.allowPublicShare = true and s.moderatedAt is null")
+    List<ShareKey> findShareKeys(@Param("devotionId") Long devotionId);
 }
