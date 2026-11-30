@@ -4,6 +4,7 @@ import { getRoomAnswers } from '../api/participation'
 import { formatDateTime } from '../utils/format'
 import { btnOutline } from './buttonClasses'
 import AnswerText from './AnswerText.vue'
+import PassageReactions from './PassageReactions.vue'
 import ParticipationBadge from './ParticipationBadge.vue'
 import ReactionBar from './ReactionBar.vue'
 import ReportAnswerDialog from './ReportAnswerDialog.vue'
@@ -121,12 +122,20 @@ watch(() => props.refreshKey, () => load({ quiet: true }))
           </span>
         </div>
         <p class="text-sm text-muted">{{ formatDateTime(answer.submittedAt) }}</p>
-        <AnswerText
+        <PassageReactions
+          :room-id="roomId"
+          :submission-id="answer.id"
           :content="answer.content"
-          :takeaway="answer.takeaway ?? ''"
-          :highlights="answer.highlights ?? []"
-          :removed="answer.removed"
-        />
+          :passages="answer.passages ?? []"
+          :readonly="answer.you || answer.removed"
+        >
+          <AnswerText
+            :content="answer.content"
+            :takeaway="answer.takeaway ?? ''"
+            :highlights="answer.highlights ?? []"
+            :removed="answer.removed"
+          />
+        </PassageReactions>
         <ReactionBar
           v-if="!answer.removed"
           role="member"

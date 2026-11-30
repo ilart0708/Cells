@@ -103,7 +103,6 @@ async function save() {
 
       <div class="flex flex-wrap justify-end gap-3">
         <button type="button" :class="btnOutline" @click="open = false">Close</button>
-        <button type="button" :class="btnOutline" :disabled="busy || state !== 'ready'" @click="save">Download</button>
         <button type="button" :class="btnPrimary" :disabled="busy || state !== 'ready'" @click="share">Share</button>
       </div>
     </div>

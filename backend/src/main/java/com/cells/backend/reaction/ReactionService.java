@@ -114,7 +114,7 @@ public class ReactionService {
         return summaries(userId, List.of(submissionId)).get(submissionId);
     }
 
-    private DevotionSubmission checkedForMember(Long memberId, Long roomId, Long submissionId) {
+    DevotionSubmission checkedForMember(Long memberId, Long roomId, Long submissionId) {
         // A room the member is not in (or that is archived) looks like it does not exist.
         if (roomMemberRepository.findRoomOf(memberId, roomId, RoomStatus.ACTIVE).isEmpty()) {
             throw new ResourceNotFoundException("Room not found.");

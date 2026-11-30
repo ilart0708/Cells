@@ -21,7 +21,7 @@ const pieces = computed(() => (props.removed ? [{ text: props.content, marked: f
       <p class="text-xs font-bold uppercase tracking-[1px] text-gold-700">Key takeaway</p>
       <p class="mt-1 break-words text-sm font-semibold text-navy-900">{{ takeaway }}</p>
     </div>
-    <p :class="['whitespace-pre-line break-words text-sm', removed ? 'italic text-muted' : 'text-navy-900']">
+    <p data-answer-body :class="['whitespace-pre-line break-words text-sm', removed ? 'italic text-muted' : 'text-navy-900']">
       <template v-for="(piece, index) in pieces" :key="index"><mark
           v-if="piece.marked"
           class="rounded bg-gold-100 px-0.5 text-navy-900 underline decoration-gold-500 decoration-2 underline-offset-2"

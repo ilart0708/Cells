@@ -6,6 +6,8 @@ import com.cells.backend.devotion.DevotionRepository;
 import com.cells.backend.devotion.DevotionResponse;
 import com.cells.backend.devotion.DevotionStatus;
 import com.cells.backend.devotion.MemberDevotionResponse;
+import com.cells.backend.reaction.PassageReactionService;
+import com.cells.backend.reaction.PassageReactionSummary;
 import com.cells.backend.reaction.ReactionService;
 import com.cells.backend.reaction.ReactionSummary;
 import com.cells.backend.room.RoomMemberRepository;
@@ -33,6 +35,7 @@ public class SubmissionReadService {
     private final DevotionSubmissionRepository submissionRepository;
     private final DailyExemptionRepository exemptionRepository;
     private final ReactionService reactionService;
+    private final PassageReactionService passageReactionService;
     private final Clock clock;
 
     public SubmissionReadService(RoomRepository roomRepository,
@@ -41,6 +44,7 @@ public class SubmissionReadService {
                                  DevotionSubmissionRepository submissionRepository,
                                  DailyExemptionRepository exemptionRepository,
                                  ReactionService reactionService,
+                                 PassageReactionService passageReactionService,
                                  Clock clock) {
         this.roomRepository = roomRepository;
         this.roomMemberRepository = roomMemberRepository;
@@ -48,6 +52,7 @@ public class SubmissionReadService {
         this.submissionRepository = submissionRepository;
         this.exemptionRepository = exemptionRepository;
         this.reactionService = reactionService;
+        this.passageReactionService = passageReactionService;
         this.clock = clock;
     }
 
@@ -100,6 +105,8 @@ public class SubmissionReadService {
         List<LeaderSubmissionResponse> found = submissionRepository.findForDevotion(devotionId);
         Map<Long, ReactionSummary> reactions = reactionService.summaries(
                 memberId, found.stream().map(LeaderSubmissionResponse::submissionId).toList());
+        Map<Long, List<PassageReactionSummary>> passages = passageReactionService.summaries(
+                memberId, found.stream().map(LeaderSubmissionResponse::submissionId).toList());
         // Only answers whose author allowed sharing outside CELLS carry a link key; everyone else gets none.
         Map<Long, String> shareKeys = submissionRepository.findShareKeys(devotionId).stream()
                 .collect(Collectors.toMap(ShareKey::submissionId, ShareKey::shareToken));
@@ -108,7 +115,8 @@ public class SubmissionReadService {
                         a.submissionId(), a.participationNumber(), a.fullName(), a.content(), a.takeaway(), a.highlights(),
                         a.submittedAt(),
                         a.memberId().equals(memberId), a.removedAt() != null, reactions.get(a.submissionId()),
-                        shareKeys.containsKey(a.submissionId()), shareKeys.get(a.submissionId())))
+                        shareKeys.containsKey(a.submissionId()), shareKeys.get(a.submissionId()),
+                        a.removedAt() != null ? List.of() : passages.getOrDefault(a.submissionId(), List.of())))
                 .toList();
         return new MemberSubmissionsResponse(devotionResponse, true, null, answers.size(), answers);
     }
