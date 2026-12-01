@@ -1,4 +1,4 @@
-# CELLS - Handoff status (last updated 1 December 2026)
+# CELLS - Handoff status (last updated 1 December 2026, later)
 
 For anyone (or any Claude session, on any account) continuing this work. Read this first. The Roadmap, Product Concept and Design System Guide are the source of truth for product rules. A copy of this note also lives in the Claude Project "Cells" as `claude/CELLS - Handoff Status (28 Nov 2026).md`.
 
@@ -20,6 +20,8 @@ For anyone (or any Claude session, on any account) continuing this work. Read th
 - Screenshots for Play are done; the owner does not want them retaken.
 
 ## Current state of work (1 Dec 2026)
+
+- **QR link lands on login (found 1 Dec).** The owner scanned a story QR and got the login page. The route `/s/:token` is correct and public in the code on these branches, but the website on Netlify is a build from before them: an unknown path falls through to the login redirect. Fix = merge and deploy backend (public GET `/api/v1/public/shared/{token}`, Flyway V27), then publish the frontend on Netlify. Quick check after publishing: open `<site>/s/abc` (should show "This story is no longer available", not the login page). The public page now also has a "Log in to CELLS" button above "Leader? Don't have a cell yet?" (commit on `feature/share-story`, merged into `feature/passage-reactions`).
 
 ### Branch `feature/passage-reactions` (pushed, NOT merged, STACKED on `feature/share-story`, not compiled or built by Claude) - react to selected words
 Merge `feature/share-story` first (this branch uses migration V28 after V27 and edits the same answer files). The owner removes the Download button from `ShareStoryDialog.vue` himself.
