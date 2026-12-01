@@ -2,6 +2,7 @@ package com.cells.backend.reaction;
 
 import com.cells.backend.common.BusinessRuleException;
 import com.cells.backend.common.ResourceNotFoundException;
+import com.cells.backend.notification.NotificationService;
 import com.cells.backend.participation.DevotionSubmission;
 import com.cells.backend.participation.DevotionSubmissionRepository;
 import com.cells.backend.room.RoomMemberRepository;
@@ -27,24 +28,56 @@ public class PassageReactionService {
     private final DevotionSubmissionRepository submissionRepository;
     private final RoomMemberRepository roomMemberRepository;
     private final ReactionService reactionService;
+    private final NotificationService notificationService;
 
     public PassageReactionService(PassageReactionRepository repository,
                                   DevotionSubmissionRepository submissionRepository,
                                   RoomMemberRepository roomMemberRepository,
-                                  ReactionService reactionService) {
+                                  ReactionService reactionService,
+                                  NotificationService notificationService) {
         this.repository = repository;
         this.submissionRepository = submissionRepository;
         this.roomMemberRepository = roomMemberRepository;
         this.reactionService = reactionService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
     public List<PassageReactionSummary> react(Long memberId, Long roomId, Long submissionId, int start, int end,
                                               ReactionType type) {
-        DevotionSubmission submission = reactionService.checkedForMember(memberId, roomId, submissionId);
+        return save(memberId, roomId, reactionService.checkedForMember(memberId, roomId, submissionId),
+                start, end, type);
+    }
+
+    /** The room's leader reacts to a selected passage of a member's answer (their own room only). */
+    @Transactional
+    public List<PassageReactionSummary> leaderReacts(Long leaderId, Long roomId, Long submissionId, int start, int end,
+                                                     ReactionType type) {
+        return save(leaderId, roomId, reactionService.checkedForLeader(leaderId, roomId, submissionId),
+                start, end, type);
+    }
+
+    @Transactional
+    public List<PassageReactionSummary> remove(Long memberId, Long roomId, Long submissionId, int start, int end) {
+        reactionService.checkedForMember(memberId, roomId, submissionId);
+        repository.deleteMine(submissionId, memberId, start, end);
+        return summaries(memberId, List.of(submissionId)).getOrDefault(submissionId, List.of());
+    }
+
+    @Transactional
+    public List<PassageReactionSummary> leaderRemoves(Long leaderId, Long roomId, Long submissionId, int start, int end) {
+        reactionService.checkedForLeader(leaderId, roomId, submissionId);
+        repository.deleteMine(submissionId, leaderId, start, end);
+        return summaries(leaderId, List.of(submissionId)).getOrDefault(submissionId, List.of());
+    }
+
+    // The shared part: validate the passage, keep the limit, save, and tell the author (never who reacted).
+    private List<PassageReactionSummary> save(Long userId, Long roomId, DevotionSubmission checked, int start, int end,
+                                              ReactionType type) {
         // Lock the answer so two quick taps cannot get past the limit together.
-        submissionRepository.findByIdForUpdate(submissionId)
+        DevotionSubmission submission = submissionRepository.findByIdForUpdate(checked.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Answer not found."));
+        Long submissionId = submission.getId();
 
         String content = submission.getContent();
         if (start < 0 || end <= start || end > content.length() || content.substring(start, end).isBlank()) {
@@ -53,20 +86,15 @@ public class PassageReactionService {
         if (end - start > MAX_LENGTH) {
             throw new BusinessRuleException("Please select a shorter passage (up to " + MAX_LENGTH + " characters).");
         }
-        boolean changingMind = repository.existsMine(submissionId, memberId, start, end);
-        if (!changingMind && repository.countMine(submissionId, memberId) >= MAX_PER_ANSWER) {
+        boolean changingMind = repository.existsMine(submissionId, userId, start, end);
+        if (!changingMind && repository.countMine(submissionId, userId) >= MAX_PER_ANSWER) {
             throw new BusinessRuleException(
                     "You can react to up to " + MAX_PER_ANSWER + " passages of one answer. Remove one first.");
         }
-        repository.upsert(submissionId, roomId, memberId, start, end, type.name());
-        return summaries(memberId, List.of(submissionId)).getOrDefault(submissionId, List.of());
-    }
-
-    @Transactional
-    public List<PassageReactionSummary> remove(Long memberId, Long roomId, Long submissionId, int start, int end) {
-        reactionService.checkedForMember(memberId, roomId, submissionId);
-        repository.deleteMine(submissionId, memberId, start, end);
-        return summaries(memberId, List.of(submissionId)).getOrDefault(submissionId, List.of());
+        repository.upsert(submissionId, roomId, userId, start, end, type.name());
+        // Same phone notification as a whole-answer reaction: one per answer, and it never names who reacted.
+        notificationService.answerReacted(roomId, submission.getDevotionId(), submission.getMemberId());
+        return summaries(userId, List.of(submissionId)).getOrDefault(submissionId, List.of());
     }
 
     /** The author reads the passages of their own answer; anyone else needs the usual right to read it. */

@@ -11,6 +11,7 @@ import DevotionCard from '../../components/DevotionCard.vue'
 import GuidanceEditor from '../../components/GuidanceEditor.vue'
 import PageState from '../../components/PageState.vue'
 import ParticipationBadge from '../../components/ParticipationBadge.vue'
+import PassageReactions from '../../components/PassageReactions.vue'
 import ReactionBar from '../../components/ReactionBar.vue'
 import RoomTitle from '../../components/RoomTitle.vue'
 import { formatDateTime } from '../../utils/format'
@@ -175,12 +176,21 @@ watch(
               </span>
             </div>
             <p class="text-sm text-muted">{{ formatDateTime(answer.submittedAt) }}</p>
-            <AnswerText
+            <PassageReactions
+              role="leader"
+              :room-id="roomId"
+              :submission-id="answer.submissionId"
               :content="answer.content"
-              :takeaway="answer.takeaway ?? ''"
-              :highlights="answer.highlights ?? []"
-              :removed="!!answer.removedAt"
-            />
+              :passages="answer.passages ?? []"
+              :readonly="!!answer.removedAt"
+            >
+              <AnswerText
+                :content="answer.content"
+                :takeaway="answer.takeaway ?? ''"
+                :highlights="answer.highlights ?? []"
+                :removed="!!answer.removedAt"
+              />
+            </PassageReactions>
             <ReactionBar
               v-if="!answer.removedAt"
               role="leader"

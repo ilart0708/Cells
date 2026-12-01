@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import { storyUrl } from '../api/sharing'
-import { saveStoryImage, shareStoryImage } from '../utils/shareImage'
+import { shareStoryImage } from '../utils/shareImage'
 import { drawStoryCard } from '../utils/storyCard'
 import BaseDialog from './BaseDialog.vue'
 import { btnOutline, btnPrimary } from './buttonClasses'
@@ -47,22 +47,7 @@ async function share() {
     const result = await shareStoryImage(canvas.value)
     if (result === 'saved') note.value = 'Your picture was downloaded. Look in your Downloads folder to post it.'
   } catch {
-    note.value = 'The picture could not be shared. Please try Download.'
-  } finally {
-    busy.value = false
-  }
-}
-
-async function save() {
-  if (busy.value || state.value !== 'ready') return
-  busy.value = true
-  note.value = ''
-  try {
-    const result = await saveStoryImage(canvas.value)
-    if (result === 'downloaded') note.value = 'Your picture was downloaded. Look in your Downloads folder.'
-    else if (result === 'shared') note.value = 'Choose “Save image” or Photos in the list to keep it on your phone.'
-  } catch {
-    note.value = 'The picture could not be downloaded.'
+    note.value = 'The picture could not be shared. Please try again.'
   } finally {
     busy.value = false
   }
