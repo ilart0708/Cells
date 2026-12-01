@@ -1744,7 +1744,7 @@
                 }
               }
             },
-            "description": "Log in as a MEMBER of the room. start (included) and end (excluded) are character positions in the answer text, the same as highlights; type: AMEN, ENCOURAGED, HELPFUL or PRAYING. Sending the same start/end again changes the reaction. Returns the answer's passages: [{start, end, counts:{AMEN,ENCOURAGED,HELPFUL,PRAYING}, mine}] in text order. Nobody's name is returned. Rules: not your own answer (422), not a removed answer (422), not before you shared your own (422), the passage must lie inside the text, contain some text and be at most 300 characters (422), and at most 3 different passages per person per answer (422). 400 for a missing field.\n\ncURL:\n\n```\ncurl -X PUT \"{{baseUrl}}/member/rooms/{{roomId}}/submissions/{{submissionId}}/passage-reactions\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n  \"start\": 4,\n  \"end\": 11,\n  \"type\": \"AMEN\"\n}'\n```"
+            "description": "Log in as a MEMBER of the room. start (included) and end (excluded) are character positions in the answer text, the same as highlights; type: AMEN, ENCOURAGED, HELPFUL or PRAYING. Sending the same start/end again changes the reaction. Returns the answer's passages: [{start, end, counts:{AMEN,ENCOURAGED,HELPFUL,PRAYING}, mine}] in text order. Nobody's name is returned. Rules: not your own answer (422), not a removed answer (422), not before you shared your own (422), the passage must lie inside the text, contain some text and be at most 300 characters (422), and at most 3 different passages per person per answer (422). 400 for a missing field.\n\ncURL:\n\n```\ncurl -X PUT \"{{baseUrl}}/member/rooms/{{roomId}}/submissions/{{submissionId}}/passage-reactions\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n  \"start\": 4,\n  \"end\": 11,\n  \"type\": \"AMEN\"\n}'\n```\n\nThe answer's author gets a phone notification (\"Someone reacted to your understanding\"), at most one per answer, never naming who reacted."
           }
         },
         {
@@ -1792,6 +1792,103 @@
               ]
             },
             "description": "Log in as a MEMBER of the room. Removes my reaction to the passage with exactly that start and end; harmless if I had none. Returns the answer's passages: [{start, end, counts:{AMEN,ENCOURAGED,HELPFUL,PRAYING}, mine}] in text order. Nobody's name is returned. \n\ncURL:\n\n```\ncurl -X DELETE \"{{baseUrl}}/member/rooms/{{roomId}}/submissions/{{submissionId}}/passage-reactions?start=4&end=11\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\"\n```"
+          }
+        },
+        {
+          "name": "Leader reacts to a selected passage",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leader/rooms/{{roomId}}/submissions/{{submissionId}}/passage-reactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leader",
+                "rooms",
+                "{{roomId}}",
+                "submissions",
+                "{{submissionId}}",
+                "passage-reactions"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": 4,\n  \"end\": 11,\n  \"type\": \"AMEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Log in as the room's LEADER (own room only, 404 otherwise; 422 for an archived room). Same body and limits as the member request (start/end in the answer text, at most 300 characters, at most 3 different passages per answer). 422 for a removed answer. The answer's author gets a phone notification (\"Someone reacted to your understanding\"), at most one per answer, never naming who reacted. The leader's answers list (GET .../devotions/{id}/answers) carries `passages` for every answer. Returns the answer's passages: [{start, end, counts:{AMEN,ENCOURAGED,HELPFUL,PRAYING}, mine}]. Nobody's name is returned. \n\ncURL:\n\n```\ncurl -X PUT \"{{baseUrl}}/leader/rooms/{{roomId}}/submissions/{{submissionId}}/passage-reactions\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n  \"start\": 4,\n  \"end\": 11,\n  \"type\": \"AMEN\"\n}'\n```"
+          }
+        },
+        {
+          "name": "Leader takes back a passage reaction",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leader/rooms/{{roomId}}/submissions/{{submissionId}}/passage-reactions?start=4&end=11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leader",
+                "rooms",
+                "{{roomId}}",
+                "submissions",
+                "{{submissionId}}",
+                "passage-reactions"
+              ],
+              "query": [
+                {
+                  "key": "start",
+                  "value": "4"
+                },
+                {
+                  "key": "end",
+                  "value": "11"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Log in as the room's LEADER. Removes the leader's reaction to the passage with exactly that start and end; harmless if there was none. Returns the answer's passages: [{start, end, counts:{AMEN,ENCOURAGED,HELPFUL,PRAYING}, mine}]. Nobody's name is returned. \n\ncURL:\n\n```\ncurl -X DELETE \"{{baseUrl}}/leader/rooms/{{roomId}}/submissions/{{submissionId}}/passage-reactions?start=4&end=11\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\"\n```"
           }
         }
       ]

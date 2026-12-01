@@ -9,6 +9,7 @@ import { MAX_PASSAGE_LENGTH, snapToWords } from '../utils/highlights'
 // passage. Counts are shown, never names. On a phone the wheel is a bar at the bottom of the screen, because the
 // phone's own Copy menu sits right above a selection; on a computer it floats next to the selection.
 const props = defineProps({
+  role: { type: String, default: 'member' }, // 'member' | 'leader'
   roomId: { type: Number, required: true },
   submissionId: { type: Number, required: true },
   content: { type: String, required: true },
@@ -147,7 +148,7 @@ async function choose(type) {
   busy.value = true
   message.value = ''
   try {
-    current.value = await reactToPassage(props.roomId, props.submissionId, pending.value.start, pending.value.end, type)
+    current.value = await reactToPassage(props.role, props.roomId, props.submissionId, pending.value.start, pending.value.end, type)
     window.getSelection()?.removeAllRanges()
     hide()
     notice.value = 'Your reaction was saved.'
@@ -164,7 +165,7 @@ async function takeBack(passage) {
   busy.value = true
   notice.value = ''
   try {
-    current.value = await clearPassageReaction(props.roomId, props.submissionId, passage.start, passage.end)
+    current.value = await clearPassageReaction(props.role, props.roomId, props.submissionId, passage.start, passage.end)
   } catch (e) {
     notice.value = e instanceof ApiError ? e.message : 'The reaction could not be taken back. Please try again.'
   } finally {

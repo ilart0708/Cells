@@ -138,7 +138,7 @@ public class ReactionService {
         return checkedAnswer(submission, memberId);
     }
 
-    private DevotionSubmission checkedForLeader(Long leaderId, Long roomId, Long submissionId) {
+    DevotionSubmission checkedForLeader(Long leaderId, Long roomId, Long submissionId) {
         var room = roomRepository.findByIdAndLeaderId(roomId, leaderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Room not found."));
         if (room.getStatus() != RoomStatus.ACTIVE) {

@@ -67,8 +67,11 @@ public class SubmissionReadService {
         List<LeaderSubmissionResponse> found = submissionRepository.findForDevotion(devotionId);
         Map<Long, ReactionSummary> reactions = reactionService.summaries(
                 leaderId, found.stream().map(LeaderSubmissionResponse::submissionId).toList());
+        Map<Long, List<PassageReactionSummary>> passages = passageReactionService.summaries(
+                leaderId, found.stream().map(LeaderSubmissionResponse::submissionId).toList());
         List<LeaderSubmissionResponse> answers = found.stream()
-                .map(a -> a.withReactions(reactions.get(a.submissionId())))
+                .map(a -> a.withReactions(reactions.get(a.submissionId()),
+                        passages.getOrDefault(a.submissionId(), List.of())))
                 .toList();
         return new LeaderSubmissionsResponse(
                 DevotionResponse.from(devotion, LocalDate.now(clock), answers.size()), answers);
