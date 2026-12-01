@@ -51,6 +51,7 @@ public class AccountDataRepository {
 
     public void deleteSignInAndDeviceData(Long userId) {
         jdbc.update("delete from notifications where user_id = ?", userId);
+        jdbc.update("delete from notifications where blocked_member_id = ?", userId);
         jdbc.update("delete from device_tokens where user_id = ?", userId);
         jdbc.update("delete from refresh_tokens where user_id = ?", userId);
     }

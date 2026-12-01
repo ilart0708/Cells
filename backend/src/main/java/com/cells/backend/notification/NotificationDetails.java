@@ -9,7 +9,9 @@ public record NotificationDetails(
         Long id, NotificationType kind, Long userId, String email, String fullName,
         Long roomId, Long devotionId, String roomName, String churchName, String leaderName,
         BibleBook book, Integer chapter, Integer verseStart, Integer verseEnd, String devotionTitle,
-        Instant emailSentAt, Instant pushSentAt) {
+        Instant emailSentAt, Instant pushSentAt,
+        // only for CHAIN_BLOCKED (null otherwise)
+        String blockedMemberName, Integer waitingCount) {
 
     public String passage() {
         return book.reference(chapter, verseStart, verseEnd);

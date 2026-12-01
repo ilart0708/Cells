@@ -31,7 +31,7 @@ public interface DevotionSubmissionRepository extends JpaRepository<DevotionSubm
     @Query("""
             select new com.cells.backend.participation.LeaderSubmissionResponse(
                 s.id, s.memberId, u.fullName, rm.participationNumber, s.content, s.takeaway, s.highlights,
-                s.submittedAt, s.moderatedAt)
+                s.submittedAt, s.moderatedAt, s.editedAt)
             from DevotionSubmission s
             join User u on u.id = s.memberId
             left join RoomMember rm

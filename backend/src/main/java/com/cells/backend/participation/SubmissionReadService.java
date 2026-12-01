@@ -119,7 +119,8 @@ public class SubmissionReadService {
                         a.submittedAt(),
                         a.memberId().equals(memberId), a.removedAt() != null, reactions.get(a.submissionId()),
                         shareKeys.containsKey(a.submissionId()), shareKeys.get(a.submissionId()),
-                        a.removedAt() != null ? List.of() : passages.getOrDefault(a.submissionId(), List.of())))
+                        a.removedAt() != null ? List.of() : passages.getOrDefault(a.submissionId(), List.of()),
+                        a.editedAt() != null && a.removedAt() == null))
                 .toList();
         return new MemberSubmissionsResponse(devotionResponse, true, null, answers.size(), answers);
     }

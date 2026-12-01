@@ -12,6 +12,14 @@ export const submitUnderstanding = (roomId, devotionId, content, takeaway = '', 
     body: { content, takeaway: takeaway || null, highlights, allowSharing },
   })
 
+// "Fix a mistake": change my own answer during the first minutes after sharing it (see editSecondsLeft on my answer).
+// Returns my answer. Reactions to selected parts are cleared if the text changed.
+export const editSubmission = (roomId, submissionId, content, takeaway = '', highlights = []) =>
+  request(`/member/rooms/${roomId}/submissions/${submissionId}`, {
+    method: 'PUT',
+    body: { content, takeaway: takeaway || null, highlights },
+  })
+
 // { unlocked, lockedMessage, submittedCount, submissions }. While locked there is no text, only the count.
 export const getRoomAnswers = (roomId, devotionId) =>
   request(`/member/rooms/${roomId}/devotions/${devotionId}/submissions`)

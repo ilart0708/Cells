@@ -50,4 +50,18 @@ public interface PassageReactionRepository extends JpaRepository<PassageReaction
 
     @Query("select r from PassageReaction r where r.submissionId in :ids and r.userId = :userId")
     List<PassageReaction> mineFor(@Param("ids") Collection<Long> ids, @Param("userId") Long userId);
+
+    // Counts per answer, passage and kind for one devotion's answers that are still visible (not removed by the leader).
+    @Query("""
+            select r.submissionId, r.startOffset, r.endOffset, r.type, count(r)
+            from PassageReaction r join DevotionSubmission s on s.id = r.submissionId
+            where s.devotionId = :devotionId and s.roomId = :roomId and s.moderatedAt is null
+            group by r.submissionId, r.startOffset, r.endOffset, r.type
+            """)
+    List<Object[]> countsForDevotion(@Param("roomId") Long roomId, @Param("devotionId") Long devotionId);
+
+    // The positions of reactions to parts of an answer stop making sense when its text is edited.
+    @Modifying
+    @Query("delete from PassageReaction r where r.submissionId = :submissionId")
+    int deleteForSubmission(@Param("submissionId") Long submissionId);
 }

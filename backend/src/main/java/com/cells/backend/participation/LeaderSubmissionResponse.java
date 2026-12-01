@@ -10,18 +10,18 @@ import java.util.List;
 public record LeaderSubmissionResponse(
         Long submissionId, Long memberId, String fullName, Integer participationNumber,
         String content, String takeaway, List<HighlightRange> highlights, Instant submittedAt, Instant removedAt,
-        ReactionSummary reactions, List<PassageReactionSummary> passages) {
+        Instant editedAt, ReactionSummary reactions, List<PassageReactionSummary> passages) {
 
     /** Used by the query: the highlights come out of the database as text. */
     public LeaderSubmissionResponse(Long submissionId, Long memberId, String fullName, Integer participationNumber,
                                     String content, String takeaway, String highlightsText, Instant submittedAt,
-                                    Instant removedAt) {
+                                    Instant removedAt, Instant editedAt) {
         this(submissionId, memberId, fullName, participationNumber, content, takeaway,
-                Highlights.decode(highlightsText), submittedAt, removedAt, ReactionSummary.empty(), List.of());
+                Highlights.decode(highlightsText), submittedAt, removedAt, editedAt, ReactionSummary.empty(), List.of());
     }
 
     public LeaderSubmissionResponse withReactions(ReactionSummary summary, List<PassageReactionSummary> parts) {
         return new LeaderSubmissionResponse(submissionId, memberId, fullName, participationNumber, content, takeaway,
-                highlights, submittedAt, removedAt, summary, removedAt != null ? List.of() : parts);
+                highlights, submittedAt, removedAt, editedAt, summary, removedAt != null ? List.of() : parts);
     }
 }

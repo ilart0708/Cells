@@ -9,9 +9,11 @@ const MAX_TAKEAWAY = 200
 const props = defineProps({
   error: { type: String, default: '' },
   saving: { type: Boolean, default: false },
+  // Fixing a mistake in an answer that was already shared: no sharing choice, different words.
+  editing: { type: Boolean, default: false },
 })
 
-defineEmits(['submit'])
+defineEmits(['submit', 'cancel'])
 
 const model = defineModel({ type: String, default: '' })
 const takeaway = defineModel('takeaway', { type: String, default: '' })
@@ -54,11 +56,11 @@ const describedBy = computed(() => (props.error ? `${id}-hint ${id}-error` : `${
 <template>
   <form class="space-y-4 rounded-[18px] border border-gold-line bg-white p-5" novalidate @submit.prevent="$emit('submit')">
     <div>
-      <p class="text-xs font-bold uppercase tracking-[2px] text-gold-700">Your turn</p>
-      <h2 class="mt-1 text-lg font-bold text-navy-900">Share your understanding</h2>
+      <p class="text-xs font-bold uppercase tracking-[2px] text-gold-700">{{ editing ? 'Fix a mistake' : 'Your turn' }}</p>
+      <h2 class="mt-1 text-lg font-bold text-navy-900">{{ editing ? 'Change your understanding' : 'Share your understanding' }}</h2>
     </div>
 
-    <div class="text-sm text-muted">
+    <div v-if="!editing" class="text-sm text-muted">
       <p>Write in your own words. You might think about:</p>
       <ul class="mt-1 list-disc space-y-1 pl-5">
         <li>What does this passage teach you?</li>
@@ -82,7 +84,8 @@ const describedBy = computed(() => (props.error ? `${id}-hint ${id}-error` : `${
         class="mt-2 block w-full rounded-xl border border-line-input bg-white px-4 py-3.5 text-base text-navy-900 outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500"
       ></textarea>
       <p :id="`${id}-hint`" class="mt-1 text-sm text-muted">
-        {{ model.length }} / {{ MAX_LENGTH }}. Once you share it, your answer can’t be changed or deleted.
+        {{ model.length }} / {{ MAX_LENGTH }}.
+        {{ editing ? 'If you change the words, the highlights and reactions to parts of your answer are cleared.' : 'You can fix a mistake for 5 minutes after you share. After that, your answer can’t be changed or deleted.' }}
       </p>
       <p v-if="error" :id="`${id}-error`" class="mt-1 text-sm text-red-700">{{ error }}</p>
     </div>
@@ -131,7 +134,7 @@ const describedBy = computed(() => (props.error ? `${id}-hint ${id}-error` : `${
       </p>
     </div>
 
-    <div class="rounded-xl border border-line bg-app-bg p-4">
+    <div v-if="!editing" class="rounded-xl border border-line bg-app-bg p-4">
       <label class="flex min-h-11 cursor-pointer items-start gap-3">
         <input
           v-model="allowSharing"
@@ -147,9 +150,10 @@ const describedBy = computed(() => (props.error ? `${id}-hint ${id}-error` : `${
       </p>
     </div>
 
-    <div class="flex justify-end">
+    <div class="flex flex-wrap justify-end gap-3">
+      <button v-if="editing" type="button" :class="btnOutline" :disabled="saving" @click="$emit('cancel')">Cancel</button>
       <button type="submit" :class="btnPrimary" :disabled="saving">
-        {{ saving ? 'Sharing…' : 'Share my understanding' }}
+        {{ editing ? (saving ? 'Saving…' : 'Save changes') : saving ? 'Sharing…' : 'Share my understanding' }}
       </button>
     </div>
   </form>

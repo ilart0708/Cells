@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface RoomRepository extends JpaRepository<Room, Long> {
@@ -41,6 +42,15 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     Optional<RoomResponse> findOwnResponse(@Param("id") Long id, @Param("leaderId") Long leaderId);
 
     Optional<Room> findByIdAndLeaderId(Long id, Long leaderId);
+
+    /** Active rooms whose "line is stuck" reminder time falls in [from, now]. */
+    @Query("""
+            select r from Room r
+            where r.status = com.cells.backend.room.RoomStatus.ACTIVE
+              and r.chainNudgeTime is not null
+              and r.chainNudgeTime >= :from and r.chainNudgeTime <= :now
+            """)
+    List<Room> findDueForChainNudge(@Param("from") java.time.LocalTime from, @Param("now") java.time.LocalTime now);
 
     // Row lock: anything that changes a room's roster takes this first, so changes to one room take turns.
     @Lock(LockModeType.PESSIMISTIC_WRITE)

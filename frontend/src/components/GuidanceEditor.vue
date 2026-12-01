@@ -39,6 +39,16 @@ watch(draft, () => {
   notice.value = ''
 })
 
+// Lets the page drop a quote into the draft (for example a most-reacted part of an answer). It is not saved until
+// the leader saves.
+function append(text) {
+  if (props.disabled || !text) return
+  const quote = `“${text.trim()}”`
+  const next = draft.value.trim() ? `${draft.value.trimEnd()}\n\n${quote}` : quote
+  draft.value = next.slice(0, MAX_LENGTH)
+}
+defineExpose({ append })
+
 const describedBy = computed(() => (error.value ? `${id}-hint ${id}-error` : `${id}-hint`))
 
 async function submit() {

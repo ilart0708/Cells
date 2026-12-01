@@ -91,7 +91,7 @@ public class MemberParticipationService {
                 : null;
         SubmissionResponse mySubmission = submissionRepository
                 .findByDevotionIdAndMemberId(devotion.getId(), memberId)
-                .map(SubmissionResponse::from)
+                .map(s -> SubmissionResponse.from(s, clock.instant()))
                 .orElse(null);
         List<BoardEntryResponse> order = results.stream()
                 .map(r -> new BoardEntryResponse(
@@ -176,7 +176,7 @@ public class MemberParticipationService {
         // Whoever this submission just unlocked is told it is their turn (same transaction, sent after commit).
         notificationService.turnsOpened(roomId, devotionId);
 
-        return SubmissionResponse.from(saved);
+        return SubmissionResponse.from(saved, clock.instant());
     }
 
     private static ResourceNotFoundException roomNotFound() {
