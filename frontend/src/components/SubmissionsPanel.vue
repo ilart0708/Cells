@@ -121,7 +121,7 @@ watch(() => props.refreshKey, () => load({ quiet: true }))
             No longer in the room
           </span>
         </div>
-        <p class="text-sm text-muted">{{ formatDateTime(answer.submittedAt) }}</p>
+        <p class="text-sm text-muted">{{ formatDateTime(answer.submittedAt) }}<template v-if="answer.edited"> · Edited</template></p>
         <PassageReactions
           :room-id="roomId"
           :submission-id="answer.id"

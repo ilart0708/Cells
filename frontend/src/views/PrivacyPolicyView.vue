@@ -24,6 +24,8 @@ const sections = [
       'If you register a group yourself without an invitation: your church’s name, your pastor’s name and, if you choose to give it, your pastor’s email address. This shows who the group answers to. We do not contact your pastor today.',
       'Reactions: if you react to a shared answer (Amen, Encouraged, Helpful or Praying), we store which reaction you chose and which answer it was about. If you react to selected words in an answer, we also store which part of the text you selected.',
       'Sharing choice: when you share an answer you can tick “Allow sharing outside CELLS” (off unless you tick it). We store your choice and, while it is on, a random link code for that answer.',
+      'Fixing a mistake: for 5 minutes after you share an answer you can change it. We keep only the corrected text and the time it was changed, not the earlier version, and other members see that the answer was edited.',
+      'Reminders for leaders: a leader can choose a time of day for a phone reminder when the member next in line has not shared. We store that time for the room. The reminder names that member and says how many members are waiting.',
       'Reports: if you report another member’s answer, we store the reason you chose, your optional note, and which answer it was about.',
       'If you turn on notifications: a device token, so your phone can receive reminders.',
       'Basic technical data, such as your network address, used to block repeated failed sign-in attempts.',

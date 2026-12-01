@@ -1892,6 +1892,180 @@
           }
         }
       ]
+    },
+    {
+      "name": "Leader nudge, most-reacted parts, fix a mistake",
+      "item": [
+        {
+          "name": "Leader reads the stuck-line reminder time",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leader/rooms/{{roomId}}/nudge-time",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leader",
+                "rooms",
+                "{{roomId}}",
+                "nudge-time"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Log in as the room's LEADER (own room only, 404 otherwise). Returns {time:\"HH:mm\"} in the platform time zone, or {time:null} when the reminder is off. New and existing rooms start at 18:00. A phone push (never email) is sent at that time on a day when today's devotion is open, the member next in line has not shared and at least one member is waiting; once per room per day.\n\ncURL:\n\n```\ncurl -X GET \"{{baseUrl}}/leader/rooms/{{roomId}}/nudge-time\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\"\n```"
+          }
+        },
+        {
+          "name": "Leader sets the stuck-line reminder time (or turns it off)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leader/rooms/{{roomId}}/nudge-time",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leader",
+                "rooms",
+                "{{roomId}}",
+                "nudge-time"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Log in as the room's LEADER. Body {\"time\":\"18:00\"} sets it (HH:mm, 24-hour); {\"time\":null} turns it off. 422 for a time that is not HH:mm; 404 for a room that is not yours. Returns {time}.\n\ncURL:\n\n```\ncurl -X PUT \"{{baseUrl}}/leader/rooms/{{roomId}}/nudge-time\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"time\":\"18:00\"}'\n```",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"time\": \"18:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Leader lists the most-reacted parts of a devotion",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leader/rooms/{{roomId}}/devotions/{{devotionId}}/most-reacted",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leader",
+                "rooms",
+                "{{roomId}}",
+                "devotions",
+                "{{devotionId}}",
+                "most-reacted"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Log in as the room's LEADER. Up to 5 parts of the devotion's answers that members reacted to most, highest first: [{submissionId, authorName, text, total, counts:{AMEN,ENCOURAGED,HELPFUL,PRAYING}}]. Removed answers are left out. It never says who reacted. 404 for a room or devotion that is not yours.\n\ncURL:\n\n```\ncurl -X GET \"{{baseUrl}}/leader/rooms/{{roomId}}/devotions/{{devotionId}}/most-reacted\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\"\n```"
+          }
+        },
+        {
+          "name": "Member fixes a mistake in their own answer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/member/rooms/{{roomId}}/submissions/{{submissionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "member",
+                "rooms",
+                "{{roomId}}",
+                "submissions",
+                "{{submissionId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Log in as the MEMBER who wrote the answer (submissionId = the id of your own answer). Allowed for 5 minutes after sharing (the answer response has editSecondsLeft; 0 = over). Body: content (required, max 2000), takeaway (optional, max 200), highlights (optional, max 5, positions in the saved text). The sharing choice and link, EXP, turn order and notifications do not change; reactions to selected parts are cleared if the text changed; other members see \"Edited\". 422 when the time is over or the leader removed the answer; 404 for someone else's answer. Returns my answer.\n\ncURL:\n\n```\ncurl -X PUT \"{{baseUrl}}/member/rooms/{{roomId}}/submissions/{{submissionId}}\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Authorization: Bearer {{accessToken}}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"content\":\"God is love. He gave His Son.\",\"takeaway\":\"God’s love is a gift.\",\"highlights\":[]}'\n```",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"God is love. He gave His Son.\",\n  \"takeaway\": \"God’s love is a gift.\",\n  \"highlights\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   ]
 }

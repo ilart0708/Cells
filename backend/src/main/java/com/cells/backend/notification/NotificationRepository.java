@@ -31,6 +31,21 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
                 @Param("devotionId") Long devotionId, @Param("cycleDate") LocalDate cycleDate,
                 @Param("now") Instant now);
 
+    /** The leader's blocked-chain push. Stored once per leader, room, devotion and day, like every other event. */
+    @Transactional
+    @Modifying(flushAutomatically = true)
+    @Query(value = """
+            insert into notifications (user_id, type, room_id, devotion_id, cycle_date, status, attempts,
+                                       blocked_member_id, waiting_count, created_at, updated_at)
+            values (:leaderId, 'CHAIN_BLOCKED', :roomId, :devotionId, :cycleDate, 'PENDING', 0,
+                    :blockedMemberId, :waitingCount, :now, :now)
+            on conflict on constraint uq_notification_event do nothing
+            """, nativeQuery = true)
+    int enqueueChainBlocked(@Param("leaderId") Long leaderId, @Param("roomId") Long roomId,
+                            @Param("devotionId") Long devotionId, @Param("cycleDate") LocalDate cycleDate,
+                            @Param("blockedMemberId") Long blockedMemberId, @Param("waitingCount") int waitingCount,
+                            @Param("now") Instant now);
+
     /** Not finished, still allowed another try, or stuck in SENDING for longer than the stale limit (a crash). */
     @Query("""
             select n.id from Notification n
@@ -78,13 +93,14 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
                 n.id, n.kind, n.userId, u.email, u.fullName,
                 n.roomId, n.devotionId, r.name, c.name, lu.fullName,
                 d.bibleBook, d.chapter, d.verseStart, d.verseEnd, d.title,
-                n.emailSentAt, n.pushSentAt)
+                n.emailSentAt, n.pushSentAt, bm.fullName, n.waitingCount)
             from Notification n
             join User u on u.id = n.userId
             join Room r on r.id = n.roomId
             join r.church c
             join User lu on lu.id = r.leaderId
             join Devotion d on d.id = n.devotionId
+            left join User bm on bm.id = n.blockedMemberId
             where n.id = :id
             """)
     Optional<NotificationDetails> findDetails(@Param("id") Long id);

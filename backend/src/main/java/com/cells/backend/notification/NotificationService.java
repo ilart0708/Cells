@@ -162,6 +162,17 @@ public class NotificationService {
         }
     }
 
+    /**
+     * The line is stuck: tell the room's leader, by phone push only, who the line is waiting for and how many are
+     * waiting. Once per leader, room and day.
+     */
+    @Transactional
+    public void chainBlocked(Long leaderId, Long roomId, Long devotionId, LocalDate date,
+                             Long blockedMemberId, int waiting) {
+        dispatchAfterCommit(notificationRepository.enqueueChainBlocked(
+                leaderId, roomId, devotionId, date, blockedMemberId, waiting, clock.instant()));
+    }
+
     // ---------- helpers ----------
 
     private int enqueue(Long memberId, NotificationType type, Devotion devotion, Instant now) {

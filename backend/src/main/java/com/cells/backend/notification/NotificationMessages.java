@@ -59,6 +59,21 @@ final class NotificationMessages {
                     List.of("Someone in " + room + " reacted to what you shared on " + what + "."),
                     "See the reaction", notePath,
                     push(d, "Someone reacted to your understanding", room + ": " + passage, notePath));
+            // To the leader, phone push only. Names the member the line is waiting for.
+            case CHAIN_BLOCKED -> {
+                String who = d.blockedMemberName() == null || d.blockedMemberName().isBlank()
+                        ? "A member" : d.blockedMemberName();
+                int waiting = d.waitingCount() == null ? 0 : d.waitingCount();
+                String howMany = waiting == 1 ? "1 member is waiting" : waiting + " members are waiting";
+                String leaderPath = "/leader/rooms/" + d.roomId() + "/today";
+                yield new Message(
+                        who + " hasn’t shared yet in " + room,
+                        who + " hasn’t shared yet",
+                        List.of(howMany + " in " + room + ". You can exempt " + who + " for today so the line moves on."),
+                        "Open today’s board", leaderPath,
+                        push(d, who + " hasn’t shared yet", howMany + " in " + room + ". Tap to exempt for today.",
+                                leaderPath));
+            }
         };
     }
 

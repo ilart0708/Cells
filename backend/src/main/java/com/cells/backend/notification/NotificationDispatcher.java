@@ -103,7 +103,8 @@ public class NotificationDispatcher {
 
         // ---- email ----
         boolean emailDone = details.emailSentAt() != null || !mailProperties.enabled()
-                || details.kind() == NotificationType.ANSWER_REACTED; // reactions are phone push only
+                || details.kind() == NotificationType.ANSWER_REACTED   // reactions are phone push only
+                || details.kind() == NotificationType.CHAIN_BLOCKED;   // so is the leader's nudge
         if (!emailDone) {
             try {
                 String footnote = "You’re receiving this because you belong to " + details.roomLabel() + " on CELLS.";

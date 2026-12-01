@@ -1,4 +1,4 @@
-# CELLS - Handoff status (last updated 1 December 2026, later)
+# CELLS - Handoff status (last updated 1 December 2026, evening)
 
 For anyone (or any Claude session, on any account) continuing this work. Read this first. The Roadmap, Product Concept and Design System Guide are the source of truth for product rules. A copy of this note also lives in the Claude Project "Cells" as `claude/CELLS - Handoff Status (28 Nov 2026).md`.
 
@@ -19,7 +19,17 @@ For anyone (or any Claude session, on any account) continuing this work. Read th
 - A Stop hook sometimes claims "unpushed commits". It has been wrong every time; verify with `git ls-remote --heads origin <branch>` against `git rev-parse HEAD`.
 - Screenshots for Play are done; the owner does not want them retaken.
 
-## Current state of work (1 Dec 2026)
+## Current state of work (1 Dec 2026, evening)
+
+### Branch `feature/leader-nudge-edit-window` (pushed, NOT merged, built on `main` after PR #52, not compiled or built by Claude) - three small features
+Migrations **V29** (`chain_nudge`) and **V30** (`answer_edit_window`). Deploy the backend first and check Flyway applied both.
+1. **Blocked-chain nudge.** `rooms.chain_nudge_time` (default 18:00, null = off, platform time zone). `ChainNudgeScheduler` runs every 5 minutes (`ChainNudgeService.sendDue`): for active rooms whose time fell in the last 3 hours, if today's devotion is open, one member is next in line (ELIGIBLE) and at least one is WAITING, it queues one `CHAIN_BLOCKED` notification to the room's leader (phone push only, no email; once per room per day via the existing unique key). The message names the member and the waiting count; its `blocked_member_id` and `waiting_count` are stored so a late retry never describes a line that has moved. Tapping the push opens `/leader/rooms/{id}/today`. Settings: `GET/PUT /api/v1/leader/rooms/{roomId}/nudge-time` (`{time:"HH:mm"|null}`), shown as "Reminder when the line is stuck" under the board (`ChainNudgeSettings.vue`). The board has a banner with a one-tap "Exempt {name} for today" (uses the existing exemption endpoint). Account deletion also deletes notifications that name the deleted member. A real one-tap button inside the notification itself would need native Android notification actions (not built): the tap opens the board where the button is.
+2. **Most-reacted parts.** `GET /api/v1/leader/rooms/{roomId}/devotions/{devotionId}/most-reacted` (top 5 passages by number of reactions, removed answers left out, never who reacted). `MostReactedPanel.vue` sits above the Group summary editor on the leader's answers page, with "Add to summary", which appends the quote to the summary draft (`GuidanceEditor` now exposes `append`); it is not saved until the leader saves.
+3. **Fix a mistake (5 minutes).** `PUT /api/v1/member/rooms/{roomId}/submissions/{submissionId}` (`SubmissionEditService`, window in `SubmissionEditPolicy`). The author only, not a removed answer, within 5 minutes of `submitted_at`. Content, takeaway and highlights change; EXP, turn order, notifications, the sharing choice and link do not. If the text changed, reactions to selected parts are deleted (their positions no longer match); whole-answer reactions stay. `devotion_submissions.edited_at` is set, and other members and the leader see "Edited". `SubmissionResponse` has new last fields `editSecondsLeft` and `editedAt`; `MemberSubmissionResponse` has `edited`; `LeaderSubmissionResponse` has `editedAt`. Frontend: `AnswerEditPanel.vue` on "You shared your understanding" (button with a countdown, then `SubmissionForm editing`). The sharing wording ("can't be edited or deleted") now says "you can fix a mistake for 5 minutes". This answers open question 10 for members; deleting is still not possible and the leader still cannot edit.
+- **Postman** folder "Leader nudge, most-reacted parts, fix a mistake". Privacy policy and `docs/play-store.md` updated.
+- **Open.** Nothing here was compiled or run. Try on a real phone: the push at the chosen time (needs Firebase push enabled on Render), the countdown, and Add to summary. Ideas not built: a leader setting for the 5-minute length, a separate nudge text for when several people are stuck.
+
+## Earlier work (1 Dec 2026)
 
 - **QR link lands on login (found 1 Dec).** The owner scanned a story QR and got the login page. The route `/s/:token` is correct and public in the code on these branches, but the website on Netlify is a build from before them: an unknown path falls through to the login redirect. Fix = merge and deploy backend (public GET `/api/v1/public/shared/{token}`, Flyway V27), then publish the frontend on Netlify. Quick check after publishing: open `<site>/s/abc` (should show "This story is no longer available", not the login page). The public page now also has a "Log in to CELLS" button above "Leader? Don't have a cell yet?" (commit on `feature/share-story`, merged into `feature/passage-reactions`).
 

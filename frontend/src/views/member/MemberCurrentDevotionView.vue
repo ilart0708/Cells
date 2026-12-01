@@ -13,6 +13,7 @@ import ParticipationOrderList from '../../components/ParticipationOrderList.vue'
 import ProgressBar from '../../components/ProgressBar.vue'
 import RoomTitle from '../../components/RoomTitle.vue'
 import SubmissionForm from '../../components/SubmissionForm.vue'
+import AnswerEditPanel from '../../components/AnswerEditPanel.vue'
 import AnswerSharePanel from '../../components/AnswerSharePanel.vue'
 import PassageReactions from '../../components/PassageReactions.vue'
 import SubmissionsPanel from '../../components/SubmissionsPanel.vue'
@@ -157,7 +158,7 @@ function askSubmit() {
 
 const shareMessage = computed(
   () =>
-    'Once you share it, your answer can’t be edited or deleted. Your leader and the other members of this room can read it, and the next member in the order can take their turn.' +
+    'You can fix a mistake for 5 minutes after you share; after that your answer can’t be edited or deleted. Your leader and the other members of this room can read it, and the next member in the order can take their turn.' +
     (draftAllowSharing.value
       ? ' You also allowed members to share it outside CELLS without your name. You can turn that off later.'
       : ''),
@@ -314,12 +315,14 @@ watch(() => props.roomId, loadAll)
         >
           <p class="text-xs font-bold uppercase tracking-[2px] text-gold-700">Shared</p>
           <h2 class="text-lg font-bold text-navy-900">You shared your understanding</h2>
-          <p class="text-sm text-muted">{{ formatDateTime(board.mySubmission.submittedAt) }}</p>
+          <p class="text-sm text-muted">
+            {{ formatDateTime(board.mySubmission.submittedAt) }}<template v-if="board.mySubmission.editedAt"> · Edited</template>
+          </p>
           <PassageReactions
             :room-id="roomId"
             :submission-id="board.mySubmission.id"
             :content="board.mySubmission.content"
-            :refresh-key="answersKey"
+            :refresh-key="`${answersKey}:${board.mySubmission.editedAt ?? ''}`"
             readonly
           >
             <AnswerText
@@ -328,6 +331,11 @@ watch(() => props.roomId, loadAll)
               :highlights="board.mySubmission.highlights ?? []"
             />
           </PassageReactions>
+          <AnswerEditPanel
+            :room-id="roomId"
+            :submission="board.mySubmission"
+            @changed="fetchBoard('quiet')"
+          />
           <AnswerSharePanel
             :room-id="roomId"
             :submission-id="board.mySubmission.id"

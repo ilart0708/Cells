@@ -9,6 +9,7 @@ import AnswerText from '../../components/AnswerText.vue'
 import { btnOutline } from '../../components/buttonClasses'
 import DevotionCard from '../../components/DevotionCard.vue'
 import GuidanceEditor from '../../components/GuidanceEditor.vue'
+import MostReactedPanel from '../../components/MostReactedPanel.vue'
 import PageState from '../../components/PageState.vue'
 import ParticipationBadge from '../../components/ParticipationBadge.vue'
 import PassageReactions from '../../components/PassageReactions.vue'
@@ -33,6 +34,8 @@ const answers = computed(() => data.value?.submissions ?? [])
 
 // ---------- the summary and the reflection ----------
 const guidance = ref(null)
+const summaryEditor = ref(null)
+const reloadKey = ref(0) // bumps after every successful (re)load of the answers
 const guidanceState = ref('loading') // loading | ready | error
 const summaryDirty = ref(false)
 const reflectionDirty = ref(false)
@@ -84,6 +87,7 @@ async function load({ quiet = false } = {}) {
     if (id !== latestRequest) return // a newer request replaced this one
     room.value = roomData
     data.value = answerData
+    reloadKey.value++
     state.value = 'ready'
     if (quiet) announcement.value = 'Updated.'
   } catch (e) {
@@ -175,7 +179,7 @@ watch(
                 No longer in the room
               </span>
             </div>
-            <p class="text-sm text-muted">{{ formatDateTime(answer.submittedAt) }}</p>
+            <p class="text-sm text-muted">{{ formatDateTime(answer.submittedAt) }}<template v-if="answer.editedAt && !answer.removedAt"> · Edited</template></p>
             <PassageReactions
               role="leader"
               :room-id="roomId"
@@ -226,7 +230,16 @@ watch(
             {{ guidance.writeBlockedReason }}
           </p>
 
+          <MostReactedPanel
+            :room-id="roomId"
+            :devotion-id="devotionId"
+            :can-add="guidance.canWrite"
+            :refresh-key="reloadKey"
+            @use="(text) => summaryEditor?.append(text)"
+          />
+
           <GuidanceEditor
+            ref="summaryEditor"
             v-model:dirty="summaryDirty"
             title="Group summary"
             description="Look at what everyone shared, and write the main message the group saw together in the passage and what you learned."

@@ -25,3 +25,8 @@ export const reactToPassage = (role, roomId, submissionId, start, end, type) =>
 
 export const clearPassageReaction = (role, roomId, submissionId, start, end) =>
   request(`${passagesPath(role, roomId, submissionId)}?start=${start}&end=${end}`, { method: 'DELETE' })
+
+// Leader: the parts of this devotion's answers that were reacted to most (up to 5), for writing the group summary.
+// [{ submissionId, authorName, text, total, counts: { AMEN, ENCOURAGED, HELPFUL, PRAYING } }]; never who reacted.
+export const getMostReacted = (roomId, devotionId) =>
+  request(`/leader/rooms/${roomId}/devotions/${devotionId}/most-reacted`)

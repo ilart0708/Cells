@@ -5,6 +5,7 @@ import { ApiError } from '../../api/http'
 import { exemptMember, getLeaderBoard, removeExemption } from '../../api/leaderParticipation'
 import { getRoom } from '../../api/rooms'
 import { btnOutline, btnPrimary } from '../../components/buttonClasses'
+import ChainNudgeSettings from '../../components/ChainNudgeSettings.vue'
 import ConfirmDialog from '../../components/ConfirmDialog.vue'
 import ExemptionSwitch from '../../components/ExemptionSwitch.vue'
 import LevelPill from '../../components/LevelPill.vue'
@@ -35,6 +36,13 @@ const devotion = computed(() => board.value?.devotion ?? null)
 // Exempt members are shown but left out of the count, so they do not lower the group's progress.
 const expectedCount = computed(() => (board.value ? board.value.memberCount - board.value.exemptedCount : 0))
 const blockers = computed(() => order.value.filter((entry) => entry.blocking))
+// The member next in line hasn't shared and others are waiting behind them (not the "disabled account" case below).
+const stuck = computed(() => {
+  if (!devotion.value || !open.value) return null
+  const next = order.value.find((entry) => entry.status === 'ELIGIBLE')
+  const waiting = order.value.filter((entry) => entry.status === 'WAITING').length
+  return next && !next.blocking && waiting > 0 ? { entry: next, waiting } : null
+})
 const blockerNames = computed(() => blockers.value.map((entry) => entry.fullName).join(', '))
 
 // ---------- loading ----------
@@ -238,6 +246,18 @@ watch(() => props.roomId, loadAll)
         </RouterLink>
       </section>
 
+      <!-- The line is stuck: one tap exempts the member everyone is waiting for -->
+      <div v-if="stuck" role="status" class="space-y-3 rounded-xl border border-gold-line bg-gold-50 px-4 py-3 text-sm text-navy-900">
+        <p class="font-semibold">
+          {{ stuck.entry.fullName }} hasn’t shared yet.
+          {{ stuck.waiting === 1 ? '1 member is' : `${stuck.waiting} members are` }} waiting.
+        </p>
+        <p>If {{ stuck.entry.fullName }} can’t take part today, you can exempt them so the line moves on.</p>
+        <button type="button" :class="btnPrimary" :disabled="busyId !== null" @click="grant(stuck.entry)">
+          Exempt {{ stuck.entry.fullName }} for today
+        </button>
+      </div>
+
       <!-- A disabled member is next in line, so everyone after them is stuck -->
       <div v-if="blockers.length > 0" role="alert" class="space-y-1 rounded-xl border border-gold-line bg-gold-50 px-4 py-3 text-sm text-navy-900">
         <p class="font-semibold">The line is waiting for someone who can’t sign in.</p>
@@ -293,6 +313,8 @@ watch(() => props.roomId, loadAll)
           </li>
         </ol>
       </section>
+
+      <ChainNudgeSettings v-if="open" :room-id="roomId" />
     </PageState>
 
     <ConfirmDialog

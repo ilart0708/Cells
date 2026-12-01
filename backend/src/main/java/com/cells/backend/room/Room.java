@@ -4,6 +4,7 @@ import com.cells.backend.church.Church;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.LocalTime;
 
 @Entity
 @Table(name = "rooms")
@@ -33,6 +34,10 @@ public class Room {
     @Column(name = "archived_at")
     private Instant archivedAt;
 
+    /** When the leader is told that the line is stuck (platform time zone); null = off. */
+    @Column(name = "chain_nudge_time")
+    private LocalTime chainNudgeTime = LocalTime.of(18, 0);
+
     protected Room() {
         // required by JPA
     }
@@ -50,6 +55,12 @@ public class Room {
     public RoomStatus getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getArchivedAt() { return archivedAt; }
+
+    public LocalTime getChainNudgeTime() { return chainNudgeTime; }
+
+    public void changeChainNudgeTime(LocalTime time) {
+        this.chainNudgeTime = time;
+    }
 
     public void rename(String newName) {
         this.name = newName.trim();

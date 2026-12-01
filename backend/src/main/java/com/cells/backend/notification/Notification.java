@@ -40,6 +40,13 @@ public class Notification {
     @Column(nullable = false)
     private int attempts;
 
+    /** Only for CHAIN_BLOCKED: the member the line is waiting for, and how many are waiting. */
+    @Column(name = "blocked_member_id", updatable = false)
+    private Long blockedMemberId;
+
+    @Column(name = "waiting_count", updatable = false)
+    private Integer waitingCount;
+
     @Column(name = "email_sent_at")
     private Instant emailSentAt;
 
@@ -59,6 +66,8 @@ public class Notification {
         // required by JPA
     }
 
+    public Long getBlockedMemberId() { return blockedMemberId; }
+    public Integer getWaitingCount() { return waitingCount; }
     public Long getId() { return id; }
     public Long getUserId() { return userId; }
     public NotificationType getKind() { return kind; }

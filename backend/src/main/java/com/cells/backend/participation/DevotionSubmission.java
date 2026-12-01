@@ -4,7 +4,10 @@ import jakarta.persistence.*;
 
 import java.time.Instant;
 
-/** A member's written understanding. Final once saved; the only change is a leader removing the text after a report. */
+/**
+ * A member's written understanding. Final once saved, except that the author may fix a mistake for a few minutes
+ * (see SubmissionEditPolicy) and that a leader can remove the text after a report.
+ */
 @Entity
 @Table(name = "devotion_submissions")
 public class DevotionSubmission {
@@ -43,6 +46,10 @@ public class DevotionSubmission {
 
     @Column(name = "submitted_at", nullable = false, updatable = false)
     private Instant submittedAt = Instant.now();
+
+    /** When the author last changed the text inside the edit window; null if never. */
+    @Column(name = "edited_at")
+    private Instant editedAt;
 
     @Column(name = "moderated_at")
     private Instant moderatedAt;
@@ -88,6 +95,15 @@ public class DevotionSubmission {
     public String getShareToken() { return shareToken; }
     public Instant getSubmittedAt() { return submittedAt; }
     public Instant getModeratedAt() { return moderatedAt; }
+    public Instant getEditedAt() { return editedAt; }
+
+    /** The author fixes a mistake. The sharing choice and the link stay as they are. */
+    public void edit(String newContent, String newTakeaway, String newHighlights, Instant now) {
+        this.content = newContent;
+        this.takeaway = newTakeaway;
+        this.highlights = newHighlights;
+        this.editedAt = now;
+    }
 
     /** Switches public sharing on. A token that is already set is kept, so the link does not change. */
     public void enableSharing(String newToken) {

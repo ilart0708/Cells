@@ -11,5 +11,7 @@ public enum NotificationType {
     /** The leader saved a personal reflection. */
     REFLECTION_POSTED,
     /** Someone reacted to the member's shared answer. Push only; it never says who reacted. */
-    ANSWER_REACTED
+    ANSWER_REACTED,
+    /** To the room's leader: the member next in line has not shared, so others are waiting. Push only. */
+    CHAIN_BLOCKED
 }
