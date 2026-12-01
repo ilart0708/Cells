@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 import { ApiError } from '../api/http'
 import { getPublicStory } from '../api/sharing'
 import AnswerText from '../components/AnswerText.vue'
-import { btnOutline } from '../components/buttonClasses'
+import { btnOutline, btnPrimary } from '../components/buttonClasses'
 import { readOnlineUrl } from '../utils/bible'
 
 // Public page behind a story's QR code. No sign-in. It shows the passage reference, the takeaway and the answer,
@@ -84,6 +84,15 @@ watch(() => props.token, load)
           <span dir="ltr" lang="en" class="sr-only">Jesus is King</span>
         </p>
         <p class="-mt-3 text-center text-xs font-bold uppercase tracking-[1px] text-muted" aria-hidden="true">Jesus is King</p>
+
+        <div class="flex justify-center">
+          <RouterLink
+            :to="{ name: 'login' }"
+            :class="btnPrimary"
+          >
+            Log in to CELLS
+          </RouterLink>
+        </div>
 
         <p class="text-center">
           <RouterLink
