@@ -4,13 +4,13 @@
 import { CONTACT_EMAIL, OPERATOR_NAME } from '../constants/contact'
 
 const APP_NAME = 'CELLS'
-const LAST_UPDATED = '1 December 2026'
+const LAST_UPDATED = '2 December 2026'
 
 const sections = [
   {
     title: 'What CELLS is',
     paragraphs: [
-      `${APP_NAME} is a Christian devotion app for church cell groups. A cell group leader shares a Bible passage, members write what they understood, and pastors see participation statistics. ${APP_NAME} is meant for adults (18 and over).`,
+      `${APP_NAME} is a Christian devotion app for church cell groups. A cell group leader shares a Bible passage, members write what they understood, and pastors see participation statistics. ${APP_NAME} is meant for people aged 13 and over.`,
     ],
   },
   {
@@ -27,6 +27,7 @@ const sections = [
       'Fixing a mistake: for 5 minutes after you share an answer you can change it. We keep only the corrected text and the time it was changed, not the earlier version, and other members see that the answer was edited.',
       'Reminders for leaders: a leader can choose a time of day for a phone reminder when the member next in line has not shared. We store that time for the room. The reminder names that member and says how many members are waiting.',
       'Reports: if you report another member’s answer, we store the reason you chose, your optional note, and which answer it was about.',
+      'If you tick “Remember my email on this device”: your email address is saved on that device only (in the phone’s secure storage in the app, or in your browser on the website) so you do not retype it. It is not sent to us for this purpose, and your password is never saved by the app. Untick the box and sign in again, or delete your account, to remove it.',
       'If you turn on notifications: a device token, so your phone can receive reminders.',
       'Basic technical data, such as your network address, used to block repeated failed sign-in attempts.',
     ],
@@ -82,7 +83,7 @@ const sections = [
   {
     title: 'Children',
     paragraphs: [
-      `${APP_NAME} is not meant for people under 18. If you think a child has an account, email us and we will remove it.`,
+      `${APP_NAME} is not meant for children under 13, and we do not knowingly collect their information. If you think a child under 13 has an account, email us and we will remove it. People aged 13 to 17 are welcome, and we encourage them to use ${APP_NAME} with the knowledge of a parent or guardian and their church leader.`,
     ],
   },
   {

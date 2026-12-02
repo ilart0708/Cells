@@ -1,5 +1,6 @@
 <script setup>
 import { btnOutline } from './buttonClasses'
+import BrandLoader from './BrandLoader.vue'
 
 defineProps({
   state: { type: String, required: true }, // loading | ready | notfound | error
@@ -13,7 +14,7 @@ defineEmits(['retry'])
 </script>
 
 <template>
-  <p v-if="state === 'loading'" role="status" class="p-6 text-center text-sm text-muted">{{ loadingText }}</p>
+  <BrandLoader v-if="state === 'loading'" :text="loadingText" />
 
   <div v-else-if="state === 'notfound'" role="alert" class="rounded-[18px] border border-line bg-white p-6 text-center">
     <p class="font-semibold text-navy-900">{{ notFoundTitle }}</p>

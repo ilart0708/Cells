@@ -1,9 +1,11 @@
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { ApiError } from '../api/http'
 import { ROLE_HOME } from '../constants/roles'
+import { isNative } from '../platform'
+import { clearRememberedEmail, loadRememberedEmail, saveRememberedEmail } from '../services/rememberedLogin'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -11,9 +13,20 @@ const route = useRoute()
 
 const email = ref('')
 const password = ref('')
+// Only the email is remembered, never the password. Ticked by default on the phone app, off on the website.
+const rememberEmail = ref(isNative)
 const loading = ref(false)
 const errorMessage = ref('')
 const fieldErrors = ref({})
+
+onMounted(async () => {
+  const saved = await loadRememberedEmail()
+  // Do not overwrite anything the person already started typing while this loaded.
+  if (saved && !email.value) {
+    email.value = saved
+    rememberEmail.value = true
+  }
+})
 
 // Only allow redirects to paths inside this app (prevents open-redirect tricks).
 // If the target belongs to another role, the router guard sends the user to their own area.
@@ -31,6 +44,8 @@ async function submit() {
 
   try {
     await auth.login(email.value, password.value)
+    if (rememberEmail.value) await saveRememberedEmail(email.value)
+    else await clearRememberedEmail()
     await router.push(redirectTarget())
   } catch (error) {
     if (error instanceof ApiError) {
@@ -82,8 +97,13 @@ async function submit() {
           <input
             id="email"
             v-model="email"
+            name="email"
             type="email"
+            inputmode="email"
             autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
             required
             :aria-invalid="fieldErrors.email ? 'true' : 'false'"
             class="mt-2 block w-full rounded-xl border border-line-input bg-white px-4 py-3.5 text-base text-navy-900 outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500"
@@ -98,6 +118,7 @@ async function submit() {
           <input
             id="password"
             v-model="password"
+            name="password"
             type="password"
             autocomplete="current-password"
             required
@@ -109,6 +130,11 @@ async function submit() {
             {{ fieldErrors.password }}
           </p>
         </div>
+
+        <label class="flex min-h-11 items-center gap-3 text-sm text-muted">
+          <input v-model="rememberEmail" type="checkbox" class="size-5 accent-navy-900" />
+          Remember my email on this device
+        </label>
 
         <button
           type="submit"

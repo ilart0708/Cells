@@ -7,6 +7,7 @@ import BaseDialog from '../components/BaseDialog.vue'
 import TextField from '../components/TextField.vue'
 import { btnOutline, btnSecondary } from '../components/buttonClasses'
 import { ROLE_LABEL } from '../constants/roles'
+import { clearRememberedEmail } from '../services/rememberedLogin'
 import { useAuthStore } from '../stores/auth'
 
 const auth = useAuthStore()
@@ -41,6 +42,7 @@ async function confirm() {
   try {
     await deleteAccount(password.value)
     open.value = false
+    await clearRememberedEmail() // the deleted account's email must not stay on this device
     await auth.logout() // clears the saved session, and on the app the phone registration
     await router.push({ name: 'login', query: { deleted: '1' } })
   } catch (e) {

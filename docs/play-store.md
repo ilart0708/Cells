@@ -83,7 +83,7 @@ share text with each other (closed invited groups). Expect a rating of Everyone 
 the questionnaire returns.
 
 ## Target audience and content
-- **Target age:** 18 and over (matches the privacy policy). Not designed for children, so no Families policy.
+- **Target age:** 13–15, 16–17 and 18 and over (matches the privacy policy, which says 13 and over). Do NOT tick any group under 13. Not designed for children, so no Families policy.
 - **Ads:** none. **Contains in-app purchases:** no. **News app / government / health app / financial features:** no.
 
 ## User-generated content (report and removal)
