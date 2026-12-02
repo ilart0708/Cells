@@ -1,4 +1,4 @@
-# CELLS - Handoff status (last updated 1 December 2026, evening)
+# CELLS - Handoff status (last updated 2 December 2026)
 
 For anyone (or any Claude session, on any account) continuing this work. Read this first. The Roadmap, Product Concept and Design System Guide are the source of truth for product rules. A copy of this note also lives in the Claude Project "Cells" as `claude/CELLS - Handoff Status (28 Nov 2026).md`.
 
@@ -19,7 +19,16 @@ For anyone (or any Claude session, on any account) continuing this work. Read th
 - A Stop hook sometimes claims "unpushed commits". It has been wrong every time; verify with `git ls-remote --heads origin <branch>` against `git rev-parse HEAD`.
 - Screenshots for Play are done; the owner does not want them retaken.
 
-## Current state of work (1 Dec 2026, evening)
+## Current state of work (2 Dec 2026)
+
+### Branch `fix/android-safe-area` (pushed, NOT merged, not compiled or built by Claude) - status bar and bottom bar overlap in the Android app
+Found in the owner's phone screenshots (2 Dec): the Android status bar drew over the header ("CELLS", Log out, level pill) and the system buttons drew over the bottom tabs. Cause: with targetSdk 36 the app draws edge to edge and the layout did not leave room for the system bars. Frontend only, no backend change, no endpoint (no Postman request).
+- `main.css`: `--safe-top` and `--safe-bottom` (Capacitor 8 injects `--safe-area-inset-*`, `env(safe-area-inset-*)` is the fallback, 0 on desktop).
+- `AppShell.vue`: top padding, a white cover strip under the status bar (phone only) so scrolled content never shows beneath it, bottom tab bar grows by the bottom inset, page bottom padding includes it.
+- Public pages (login, register, accept invitation, shared story, privacy, delete account) pad top and bottom with the same tokens. `WakeBanner.vue` and `PassageReactions.vue` use the tokens too.
+- **Owner steps:** `npm run build:native`, `npm run cap:sync`, rebuild and check on the phone with both gesture navigation and 3-button navigation. If the top is still covered, send a screenshot: the next step is `plugins.SystemBars.insetsHandling` in `capacitor.config.json`. Retake the Play screenshots afterwards (the old captures show the bug).
+
+## Earlier state of work (1 Dec 2026, evening)
 
 ### Branch `feature/leader-nudge-edit-window` (pushed, NOT merged, built on `main` after PR #52, not compiled or built by Claude) - three small features
 Migrations **V29** (`chain_nudge`) and **V30** (`answer_edit_window`). Deploy the backend first and check Flyway applied both.
