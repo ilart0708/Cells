@@ -1,5 +1,5 @@
 <script setup>
-import { ref, useId, watch } from 'vue'
+import { onMounted, ref, useId, watch } from 'vue'
 
 defineProps({ title: { type: String, required: true } })
 
@@ -18,6 +18,13 @@ watch(
   },
   { immediate: true, flush: 'post' },
 )
+
+// A dialog that is created already open (such as the story dialog, made at the moment of the tap) has no <dialog>
+// element yet when the watcher above first runs, and nothing changes afterwards, so open it here.
+onMounted(() => {
+  const el = dialog.value
+  if (open.value && el && !el.open) el.showModal()
+})
 </script>
 
 <template>

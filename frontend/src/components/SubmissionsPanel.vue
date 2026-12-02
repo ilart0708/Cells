@@ -144,22 +144,28 @@ watch(() => props.refreshKey, () => load({ quiet: true }))
           :summary="answer.reactions"
           :readonly="answer.you"
         />
-        <div v-if="!answer.removed && reference" class="flex flex-wrap items-center justify-end gap-3">
-          <button v-if="answer.shareToken" type="button" :class="btnOutline" @click="startShare(answer)">
-            Share as a story<span class="sr-only"> ({{ answer.fullName }}’s answer, without the name)</span>
-          </button>
-          <p v-else-if="!answer.you" class="text-sm text-muted">The author keeps this inside CELLS.</p>
-        </div>
-        <div v-if="!answer.you && !answer.removed" class="flex justify-end">
-          <span v-if="reported.has(answer.id)" class="text-sm font-semibold text-muted">Reported</span>
-          <button
-            v-else
-            type="button"
-            class="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-muted underline underline-offset-4 hover:text-navy-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900"
-            @click="startReport(answer)"
-          >
-            Report<span class="sr-only"> {{ answer.fullName }}’s answer</span>
-          </button>
+        <div
+          v-if="!answer.removed && (reference || !answer.you)"
+          class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
+        >
+          <!-- Left, in line with the reaction buttons: share. Right: report. -->
+          <div v-if="reference" class="min-w-0">
+            <button v-if="answer.shareToken" type="button" :class="btnOutline" @click="startShare(answer)">
+              Share as a story<span class="sr-only"> ({{ answer.fullName }}’s answer, without the name)</span>
+            </button>
+            <p v-else-if="!answer.you" class="text-sm text-muted">The author keeps this inside CELLS.</p>
+          </div>
+          <div v-if="!answer.you" class="ml-auto">
+            <span v-if="reported.has(answer.id)" class="text-sm font-semibold text-muted">Reported</span>
+            <button
+              v-else
+              type="button"
+              class="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-muted underline underline-offset-4 hover:text-navy-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900"
+              @click="startReport(answer)"
+            >
+              Report<span class="sr-only"> {{ answer.fullName }}’s answer</span>
+            </button>
+          </div>
         </div>
       </li>
     </ul>
