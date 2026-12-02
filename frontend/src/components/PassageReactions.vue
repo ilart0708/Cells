@@ -227,7 +227,7 @@ async function takeBack(passage) {
         :class="[
           'fixed z-50 border border-line bg-white p-3 shadow-[0_40px_90px_rgba(0,0,0,.55)]',
           compact
-            ? 'inset-x-0 bottom-0 rounded-t-[18px] pb-[max(0.75rem,env(safe-area-inset-bottom))]'
+            ? 'inset-x-0 bottom-0 rounded-t-[18px] pb-[max(0.75rem,var(--safe-bottom))]'
             : 'w-[400px] rounded-[18px]',
         ]"
         :style="compact ? undefined : { top: `${position.top}px`, left: `${position.left}px` }"

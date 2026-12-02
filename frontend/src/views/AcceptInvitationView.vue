@@ -109,7 +109,7 @@ async function submit() {
 </script>
 
 <template>
-  <main class="bg-brand-backdrop flex min-h-screen items-center justify-center px-4 py-10">
+  <main class="bg-brand-backdrop flex min-h-screen items-center justify-center px-4 pt-[calc(2.5rem+var(--safe-top))] pb-[calc(2.5rem+var(--safe-bottom))]">
     <div class="w-full max-w-sm">
       <p class="text-center font-heading text-[28px] font-extrabold uppercase tracking-[6px] text-white">
         CELLS

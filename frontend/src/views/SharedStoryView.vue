@@ -40,7 +40,7 @@ watch(() => props.token, load)
 </script>
 
 <template>
-  <main class="bg-brand-backdrop min-h-screen px-4 py-10">
+  <main class="bg-brand-backdrop min-h-screen px-4 pt-[calc(2.5rem+var(--safe-top))] pb-[calc(2.5rem+var(--safe-bottom))]">
     <div class="mx-auto w-full max-w-xl">
       <p class="text-center font-heading text-[28px] font-extrabold uppercase tracking-[6px] text-white">CELLS</p>
 

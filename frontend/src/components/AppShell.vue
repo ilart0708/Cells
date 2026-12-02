@@ -56,7 +56,9 @@ async function logout() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-app-bg md:flex">
+  <div class="min-h-screen bg-app-bg pt-[var(--safe-top)] md:flex">
+    <!-- Keeps scrolled content from showing under the phone's status bar -->
+    <div aria-hidden="true" class="fixed inset-x-0 top-0 z-40 h-[var(--safe-top)] bg-white md:hidden"></div>
     <!-- Desktop sidebar: every item -->
     <aside class="hidden w-48 shrink-0 flex-col bg-navy-900 md:flex">
       <div class="px-5 py-6 font-heading text-xl font-extrabold tracking-[4px] text-white">
@@ -120,7 +122,7 @@ async function logout() {
         </button>
       </header>
 
-      <main class="flex-1 p-4 pb-24 md:p-8">
+      <main class="flex-1 p-4 pb-[calc(6rem+var(--safe-bottom))] md:p-8">
         <CycleIndicator class="mb-3" />
         <SavedCopyNotice />
         <RouterView />
@@ -130,7 +132,7 @@ async function logout() {
     <!-- Mobile bottom tab bar: items marked "more" sit under the More tab -->
     <nav
       aria-label="Main"
-      class="fixed inset-x-0 bottom-0 flex h-[78px] border-t border-line bg-white md:hidden"
+      class="fixed inset-x-0 bottom-0 z-30 flex h-[calc(78px+var(--safe-bottom))] border-t border-line bg-white pb-[var(--safe-bottom)] md:hidden"
     >
       <RouterLink v-for="item in tabItems" :key="item.label" :to="item.to" custom v-slot="{ href, navigate, isActive }">
         <a

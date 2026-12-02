@@ -22,6 +22,12 @@
   --font-sans: "Inter", system-ui, sans-serif;
 }
 
+/* Safe areas: Capacitor 8 injects --safe-area-inset-* on Android; env() covers the web and iOS; 0 elsewhere. */
+:root {
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+
 body {
   font-family: var(--font-sans);
   background: var(--color-app-bg);
