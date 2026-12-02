@@ -10,6 +10,7 @@ import { configureHttp } from './api/http'
 import { clearAllCachedData } from './services/dataCache'
 import { setNotificationOpenHandler } from './services/push'
 import { startDeepLinks } from './services/deepLinks'
+import { startSystemBars } from './services/systemBars'
 import { isNative } from './platform'
 import { ROLE_HOME } from './constants/roles'
 
@@ -52,6 +53,7 @@ async function bootstrap() {
     await restoring
   }
 
+  startSystemBars(router) // App only: dark or light phone buttons to match each screen (before the first navigation)
   app.use(router)
   app.mount('#app')
   window.__cellsMounted = true

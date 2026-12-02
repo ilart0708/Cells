@@ -1,4 +1,4 @@
-# CELLS - Handoff status (last updated 2 December 2026)
+# CELLS - Handoff status (last updated 2 December 2026, evening)
 
 For anyone (or any Claude session, on any account) continuing this work. Read this first. The Roadmap, Product Concept and Design System Guide are the source of truth for product rules. A copy of this note also lives in the Claude Project "Cells" as `claude/CELLS - Handoff Status (28 Nov 2026).md`.
 
@@ -17,9 +17,15 @@ For anyone (or any Claude session, on any account) continuing this work. Read th
 - Never paste secrets into chats or Git.
 - Claude's sandbox has no network: the backend and frontend cannot be compiled or built there. Code is reviewed by hand. The owner's local build, Render deploy and Netlify build are the real checks. If a build fails, give the log to Claude and fix it on the same branch.
 - A Stop hook sometimes claims "unpushed commits". It has been wrong every time; verify with `git ls-remote --heads origin <branch>` against `git rev-parse HEAD`.
-- Screenshots for Play are done; the owner does not want them retaken.
+- Play screenshots (2 Dec): the set was reviewed and the owner agreed to blur the visible email addresses and crop each to 1080x2100 (Play allows at most twice the width). Retake only the ones that need it (the one with the text-selection bubble; optionally the leader screen and the login with a throwaway address). Take the new ones after `fix/android-header-and-system-bars` is built on the phone.
 
 ## Current state of work (2 Dec 2026)
+
+### Branch `fix/android-header-and-system-bars` (pushed, PR into `main`, `npm run build:native` passes in the sandbox, not run on a phone) - member header crowding and invisible phone buttons
+Found in the owner's phone screenshots (2 Dec). Frontend only, no backend change, no endpoint (no Postman request).
+- **"Log out" wrapped onto two lines** in the member header since the level badge and streak flame were added. `AppShell.vue`: the role pill and Log out button are `whitespace-nowrap` and `shrink-0`; spacing is tighter on phones (`gap-2`, `px-3`); under 380 px wide the gap and the CELLS letter-spacing shrink a little more. Sizes from `sm` (640 px) up are unchanged.
+- **Phone back / home / recent buttons almost invisible on white screens.** Capacitor's SystemBars picks the icon colour from the phone's own dark mode, so a phone in dark mode got light icons on our white bars. New `services/systemBars.js`, started from `main.js` before the router: public routes (navy backdrop: login, register, invitation, privacy, delete account, shared story) get LIGHT icons (`SystemBarsStyle.Dark`), every signed-in route (white header and bottom bar) gets DARK icons (`SystemBarsStyle.Light`). App only; the website is untouched. A static `styles.xml` setting was rejected because it would make the navy login screen unreadable.
+- **Owner steps:** `npm run build:native`, `npm run cap:sync`, rebuild, check a white screen and the login screen on the phone with 3-button navigation, and the member header on a narrow phone. If Log out still crowds the header on a small phone, the next step is moving Log out into the More tab on phones.
 
 ### Branch `feature/invite-deep-links` (pushed, PR into `main`, NOT built by Claude) - invitation and story links open the app
 Scanning an invitation QR code or tapping an invitation/story link opens CELLS when installed, otherwise the website (Android App Links). No backend change, no endpoint (no Postman request).

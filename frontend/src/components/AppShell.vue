@@ -82,8 +82,8 @@ async function logout() {
     </aside>
 
     <div class="flex min-w-0 flex-1 flex-col">
-      <header class="flex items-center gap-3 border-b border-line bg-white px-4 py-3 md:px-8">
-        <span class="font-heading text-xl font-extrabold tracking-[4px] text-navy-900 md:hidden">
+      <header class="flex items-center gap-2 border-b border-line bg-white px-3 py-3 max-[380px]:gap-1.5 sm:gap-3 sm:px-4 md:px-8">
+        <span class="font-heading text-xl font-extrabold tracking-[4px] text-navy-900 max-[380px]:tracking-[2px] md:hidden">
           CELLS
         </span>
         <div class="flex-1"></div>
@@ -109,13 +109,13 @@ async function logout() {
           </RouterLink>
         </template>
         <span
-          class="rounded-full bg-navy-900 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gold-500"
+          class="shrink-0 whitespace-nowrap rounded-full bg-navy-900 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-gold-500 sm:px-3"
         >
           {{ ROLE_LABEL[auth.role] }}
         </span>
         <button
           type="button"
-          class="min-h-11 rounded-xl bg-navy-900 px-4 text-sm font-bold text-white hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+          class="min-h-11 shrink-0 whitespace-nowrap rounded-xl bg-navy-900 px-3 text-sm font-bold text-white hover:bg-navy-700 sm:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
           @click="logout"
         >
           Log out
