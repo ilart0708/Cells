@@ -2,6 +2,7 @@
   "appId": "com.cells.app",
   "appName": "CELLS",
   "webDir": "dist",
+  "backgroundColor": "#071433",
   "server": {
     "androidScheme": "https"
   },

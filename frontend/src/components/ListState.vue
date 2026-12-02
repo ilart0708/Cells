@@ -1,5 +1,6 @@
 <script setup>
 import { btnOutline } from './buttonClasses'
+import BrandLoader from './BrandLoader.vue'
 
 defineProps({
   loading: { type: Boolean, default: false },
@@ -12,9 +13,7 @@ defineEmits(['retry'])
 </script>
 
 <template>
-  <p v-if="loading && count === 0 && !error" role="status" class="p-6 text-center text-sm text-muted">
-    Loading…
-  </p>
+  <BrandLoader v-if="loading && count === 0 && !error" text="Loading…" />
   <div v-else-if="error" role="alert" class="space-y-3 p-6 text-center">
     <p class="text-sm font-semibold text-red-700">{{ error }}</p>
     <button type="button" :class="btnOutline" @click="$emit('retry')">Try again</button>

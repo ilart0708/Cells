@@ -1,0 +1,139 @@
+/*
+ * CELLS loading screen: the CELLS icon inside a slowly turning gold ring.
+ *
+ * One file serves two places, so the screen looks identical from the first moment to the last:
+ *   1. index.html, inside #app, so it shows at once while the app starts and the saved login is checked
+ *      (Vue replaces it when the app mounts);
+ *   2. src/components/BrandLoader.vue, for pages and lists that are loading.
+ * It lives in public/ and is linked from index.html, so it is ready before any script runs.
+ * Colours follow the CELLS Design System Guide (navy-950 #071433, navy-900 #0E2250, navy-700 #1B3A78, gold-500 #D4AF37).
+ */
+
+.brand-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: 'Inter', system-ui, sans-serif;
+  --bl-track: rgba(255, 255, 255, 0.12);
+  --bl-text: #c9d4f0;
+}
+
+/* Full page (dark): app start and login check */
+.brand-loader--screen {
+  gap: 28px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 62%, #1b3a78 0%, #0e2250 45%, #071433 100%);
+}
+
+/* Inside a card or page (light): a list or page is loading */
+.brand-loader--inline {
+  gap: 12px;
+  padding: 24px;
+  --bl-track: #e3e8f4;
+  --bl-text: #47557a;
+}
+
+.brand-loader__spinner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+}
+
+.brand-loader--inline .brand-loader__spinner {
+  width: 56px;
+  height: 56px;
+}
+
+.brand-loader__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* A gentle ease makes each turn feel smooth instead of mechanical. */
+  animation: brand-loader-spin 1.5s cubic-bezier(0.4, 0.1, 0.6, 0.9) infinite;
+}
+
+.brand-loader--screen .brand-loader__ring {
+  filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.35));
+}
+
+.brand-loader__track {
+  stroke: var(--bl-track);
+}
+
+.brand-loader__icon {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.brand-loader--inline .brand-loader__icon {
+  width: 22px;
+  height: 22px;
+}
+
+.brand-loader__dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brand-loader-pulse 2.4s ease-in-out infinite;
+}
+
+.brand-loader__word {
+  margin: 0;
+  padding-left: 6px; /* balances the letter-spacing after the last letter */
+  font-family: 'Montserrat', 'Inter', system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.brand-loader__text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--bl-text);
+}
+
+@keyframes brand-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brand-loader-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes brand-loader-fade {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* People who ask their phone for less motion get a soft fade instead of a spin. */
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader__ring {
+    animation: brand-loader-fade 2s ease-in-out infinite;
+  }
+  .brand-loader__dot {
+    animation: none;
+  }
+}
