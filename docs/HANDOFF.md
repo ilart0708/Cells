@@ -21,6 +21,14 @@ For anyone (or any Claude session, on any account) continuing this work. Read th
 
 ## Current state of work (2 Dec 2026)
 
+### Branch `feature/invite-deep-links` (pushed, PR into `main`, NOT built by Claude) - invitation and story links open the app
+Scanning an invitation QR code or tapping an invitation/story link opens CELLS when installed, otherwise the website (Android App Links). No backend change, no endpoint (no Postman request).
+- `AndroidManifest.xml`: verified https intent filter for `cells-alliance.netlify.app`, paths `/accept-invitation` and `/s/` only.
+- `frontend/public/.well-known/assetlinks.json` (served by Netlify): **contains a placeholder fingerprint the owner must replace** with the Play "App signing key certificate" SHA-256.
+- `src/services/deepLinks.js` + `main.js`: on the app, `@capacitor/app` `appUrlOpen` and `getLaunchUrl` become an in-app route; only our host and the two paths are accepted; the `#token=` part is passed on untouched.
+- `package.json`: added `@capacitor/app` (the lock file already lists it; run `npm install`).
+- **Owner steps:** see "Open links in the app" in `docs/android-app.md` (fingerprint, publish Netlify, `npm install`, `build:native`, `cap:sync`, raise `versionCode`, rebuild, test from a Play install).
+
 ### Branch `feature/loading-login-age` (pushed, PR into `main`, NOT built by Claude) - spinning loading screen, remember email, 13+ age
 Frontend, docs and one Capacitor setting. No backend change, no endpoint (no Postman request).
 - **Loading screen:** the CELLS icon (rounded square, gold border, gold dot) inside a turning gold ring. `frontend/public/brand-loader.css` (shared look), `src/components/BrandLoader.vue` (variants `screen` and `inline`), and a static copy inside `#app` in `index.html` so it shows at once while the app starts and the saved login is checked (covers the blank gap after the Android splash). `PageState.vue` and `ListState.vue` now use it instead of plain "Loading…". `prefers-reduced-motion` gets a soft fade instead of a spin. `capacitor.config.json` gets `backgroundColor #071433` so the WebView never flashes white.

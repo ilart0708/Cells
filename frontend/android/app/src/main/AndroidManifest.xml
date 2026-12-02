@@ -18,6 +18,17 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- Android App Links: an invitation link or story link opens this app when it is installed, and the
+                 website when it is not. autoVerify makes Android check https://cells-alliance.netlify.app/.well-known/assetlinks.json
+                 (see docs/android-app.md, "Open links in the app"). Only these two paths are claimed. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="cells-alliance.netlify.app" android:pathPrefix="/accept-invitation" />
+                <data android:scheme="https" android:host="cells-alliance.netlify.app" android:pathPrefix="/s/" />
+            </intent-filter>
         </activity>
 
         <!-- Phone notifications (Firebase): small icon and accent colour. Without these Android shows the launcher

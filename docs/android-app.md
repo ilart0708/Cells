@@ -271,12 +271,32 @@ Check each point in the Play Console, because Google changes these rules.
 6. Keep the upload keystore and its passwords in a password manager, and never in the repository.
 
 ### Later, not blocking the first release
-- Invitation emails open in the phone's browser. Opening them directly in the app needs Android App Links
-  (an `assetlinks.json` file on your own domain), so it waits for your custom domain.
+- Invitation and story links opening in the app: done, see "Open links in the app" below.
 - A transparent notification icon (without it Android shows a white square for the small icon).
 - A refresh-token reuse alert and audit log (Phase 10 of the roadmap).
 - Per-phone push delivery tracking (see "Known limit" in section 3).
 - A GitHub Dependabot alert (1 moderate) is open on the default branch. Check it before the first release.
+
+## Open links in the app (Android App Links)
+
+Scanning an invitation QR code or tapping an invitation or story link (`https://cells-alliance.netlify.app/accept-invitation#token=...`
+or `/s/...`) opens the CELLS app when it is installed, and the website when it is not. No custom domain is needed: the
+check file is served by the Netlify site itself.
+
+How it works: `AndroidManifest.xml` claims those two paths with `android:autoVerify="true"`; Android checks
+`https://cells-alliance.netlify.app/.well-known/assetlinks.json` (in `frontend/public/.well-known/`); `src/services/deepLinks.js`
+turns the opened address into an in-app route and keeps the `#token=` part.
+
+**One-time owner step: put the real fingerprint in `assetlinks.json`.**
+1. Play Console, your app, Test and release, App integrity (App signing): copy the **SHA-256 certificate fingerprint** of the
+   *App signing key certificate*. Apps installed from Play are signed with this key, not your upload key.
+2. Replace `REPLACE_WITH_PLAY_APP_SIGNING_SHA256_FINGERPRINT` with it (format `AB:CD:...`, 32 pairs). To also verify builds
+   you install directly from Android Studio, add a second line with your upload or debug key fingerprint.
+3. Publish the frontend on Netlify, then open `https://cells-alliance.netlify.app/.well-known/assetlinks.json` in a browser: it must show the JSON.
+4. Run `npm install` (adds `@capacitor/app` to the lock file), `npm run build:native`, `npm run cap:sync`, raise `versionCode`, rebuild and upload.
+5. On the phone: install from Play, then open an invitation link (message it to yourself). It should open CELLS directly.
+   If it still opens the browser: Settings, Apps, CELLS, Open by default, make sure `cells-alliance.netlify.app` is allowed.
+   Android checks the file when the app is installed or updated, and it can take a few minutes.
 
 ## 9. Troubleshooting: white screen on the phone
 

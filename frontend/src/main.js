@@ -9,6 +9,7 @@ import { useAuthStore } from './stores/auth'
 import { configureHttp } from './api/http'
 import { clearAllCachedData } from './services/dataCache'
 import { setNotificationOpenHandler } from './services/push'
+import { startDeepLinks } from './services/deepLinks'
 import { isNative } from './platform'
 import { ROLE_HOME } from './constants/roles'
 
@@ -54,6 +55,9 @@ async function bootstrap() {
   app.use(router)
   app.mount('#app')
   window.__cellsMounted = true
+
+  // App only: invitation and story links opened from outside (QR code, message, email) land in the app.
+  startDeepLinks((target) => router.push(target))
 
   if (!restored) {
     // The saved login was still being checked when the first screen appeared. If it succeeds and the person is
