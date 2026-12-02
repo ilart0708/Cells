@@ -37,7 +37,9 @@ async function draw() {
   }
 }
 
-watch(open, (value) => value && draw(), { flush: 'post' })
+// immediate: SubmissionsPanel creates this dialog at the moment of the tap, already open, so the first opening
+// must draw too (a plain watch only reacts to later changes and left the picture on "Making your picture…").
+watch(open, (value) => value && draw(), { flush: 'post', immediate: true })
 
 async function share() {
   if (busy.value || state.value !== 'ready') return
